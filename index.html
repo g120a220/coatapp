@@ -209,11 +209,13 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
       <label>卷號<input type="text" id="r-roll" placeholder="例如 08"></label>
       <label>線別<div class="pick" id="r-line" style="margin:0"></div></label>
     </div>
-    <div class="lbl">缺陷類型 <span class="rq">*</span></div>
+    <div class="lbl">異常類型 <span class="rq">*</span></div>
     <select class="in" id="r-def"></select>
+    <div id="r-num" style="margin-top:10px"></div>
+    <label id="r-descl" style="margin-top:10px">現象描述<input type="text" id="r-desc" placeholder="例如：pump 壓力跳動、出膠量忽大忽小"></label>
     <div class="lbl" style="margin-top:10px">範圍</div><div class="pick" id="r-rng"></div>
     <div class="lbl">側別</div><div class="pick" id="r-side"></div>
-    <div class="lbl">照片 <span class="rq">*</span>（至少一張）</div>
+    <div class="lbl" id="r-phlbl">照片</div>
     <div id="r-ph"></div>
     <div class="lbl">處置步驟（照做的順序，一步盡量只改一個變因，做完給評價）</div>
     <div id="r-steps"></div>
@@ -254,11 +256,12 @@ textarea.t{font:inherit;font-size:16px;min-height:110px}
 </style>
 <section class="page" id="pg-def">
   <div class="card" id="def-list-card">
-    <h2>缺陷查詢</h2><p class="sub">依範圍、側別和外觀篩選，點進去看照片、可能原因和對策</p>
+    <h2>異常查詢</h2><p class="sub">依大類、範圍、側別和外觀篩選，點進去看照片、可能原因和處置</p>
+    <div class="lbl">大類</div><div class="fl" id="f-kind"></div>
     <div class="lbl">範圍</div><div class="fl" id="f-rng"></div><div class="lbl">側別</div><div class="fl" id="f-side"></div>
     <div class="lbl">外觀</div><div class="fl" id="f-look"></div><div class="fl" id="f-sub" style="display:none"></div>
     <div class="dl" id="def-list"></div>
-    <div class="btns"><button class="btn" id="def-new">＋ 新增缺陷</button><button class="btn" id="def-tpl">載入通用缺陷範本</button></div>
+    <div class="btns"><button class="btn" id="def-new">＋ 新增異常</button><button class="btn" id="def-tpl">載入通用範本</button></div>
   </div>
   <div class="card" id="def-view"></div>
 </section>
@@ -324,7 +327,7 @@ nav button{font:inherit;font-size:13px;padding:0 2px;color:#9aa6b0;background:no
 nav button.on{color:var(--wink);background:#252b31;font-weight:700}
 </style>
 <nav>
-  <button data-p="coat" class="on">塗布條件</button><button data-p="mix">配膠</button><button data-p="prod">生產預估</button><button data-p="def">缺陷</button><button data-p="rep">報告</button><button data-p="set">設定</button>
+  <button data-p="coat" class="on">塗布條件</button><button data-p="mix">配膠</button><button data-p="prod">生產預估</button><button data-p="def">異常</button><button data-p="rep">報告</button><button data-p="set">設定</button>
 </nav>
 
 <script>
@@ -337,7 +340,11 @@ const RANGE=['全幅寬','局部'],SIDE=['O 側','C 側','M 側'],POS=[...RANGE,
 const LOOK=['MD 向','TD 向','點狀','其他'];
 const SUB={'MD 向':['連續','不連續','有週期','無週期'],'TD 向':['貫穿','不貫穿'],'點狀':['有異物','無異物']};
 const PT=['拉膜外觀','黑膠板外觀','貼片外觀'];
-const normDef=d=>{const pm={'邊緣':'局部','中間':'局部','全幅':'全幅寬'},lm={'MD 條紋':'MD 向','TD 紋路':'TD 向'};
+const KINDS=['外觀缺陷','數值異常','設備異常','原物料異常'];
+const specTxt=n=>{const u=n.unit?' '+n.unit:'';return n.lo!==''&&n.hi!==''?`規格 ${n.lo}–${n.hi}${u}`:n.hi!==''?`規格 ≤ ${n.hi}${u}`:n.lo!==''?`規格 ≥ ${n.lo}${u}`:''};
+const inSpec=(v,n)=>{v=parseFloat(v);if(!isFinite(v))return null;const lo=parseFloat(n.lo),hi=parseFloat(n.hi);return !((isFinite(lo)&&v<lo)||(isFinite(hi)&&v>hi))};
+const normNum=x=>{x=x||{};const f=k=>x[k]==null?'':String(x[k]);return {item:f('item'),unit:f('unit'),lo:f('lo'),hi:f('hi')}};
+const normDef=d=>{d.kind=KINDS.includes(d.kind)?d.kind:'外觀缺陷';d.num=normNum(d.num);const pm={'邊緣':'局部','中間':'局部','全幅':'全幅寬'},lm={'MD 條紋':'MD 向','TD 紋路':'TD 向'};
   d.pos=[...new Set((d.pos||[]).map(v=>pm[v]||v).filter(v=>POS.includes(v)))];
   d.look=[...new Set((d.look||[]).map(v=>lm[v]||(LOOK.includes(v)?v:'其他')))];
   d.sub=(d.sub||[]).filter(v=>{const [m,x]=String(v).split('：');return d.look.includes(m)&&(SUB[m]||[]).includes(x)});
@@ -459,7 +466,7 @@ $('#del-no').onclick=()=>{$('#del-ask').style.display='none'};
 $('#del-yes').onclick=()=>{S.projects.splice(S.cur,1);if(!S.projects.length)S.projects.push(newProj('我的專案'));S.cur=0;save();$('#del-ask').style.display='none';renderLists()};
 const msg=t=>{$('#io-msg').textContent=t};
 async function exportObj(withPh){const p=P();
-  const defects=await Promise.all(p.defects.map(async d=>({n:d.n,pos:d.pos,look:d.look,sub:d.sub,causes:d.causes,fix:d.fix,acts:d.acts,photos:withPh?(await Promise.all(d.photos.map(async p=>({t:p.t,u:await phGet(p.id)})))).filter(p=>p.u):[]})));
+  const defects=await Promise.all(p.defects.map(async d=>({n:d.n,kind:d.kind,num:d.num,pos:d.pos,look:d.look,sub:d.sub,causes:d.causes,fix:d.fix,acts:d.acts,photos:withPh?(await Promise.all(d.photos.map(async p=>({t:p.t,u:await phGet(p.id)})))).filter(p=>p.u):[]})));
   return {app:'coatapp',ver:2,project:{name:p.name,clean:p.clean.map(({c,n,m})=>({c,n,m})),glues:p.glues.map(({n,s})=>({n,s})),defects}}}
 $('#sh').onclick=async()=>{msg('準備中…');const txt=JSON.stringify(await exportObj($('#ex-ph').checked));const fn=(P().name||'專案').replace(/[\\/:*?"<>|]/g,'')+'.json';
   try{const f=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});msg('已開啟分享');return}}catch(e){if(e&&e.name==='AbortError'){msg('');return}}
@@ -475,7 +482,7 @@ async function importTxt(t){let d;try{d=JSON.parse(t)}catch(e){msg('內容格式
   const glues=(p.glues||[]).map(g=>({n:String(g.n??''),s:+g.s||0}));
   const raw=(p.defects||[]).map(x=>({x,ph:(x.photos||[]).map(q=>({u:typeof q==='string'?q:q&&q.u,t:q&&q.t&&(PT.includes(q.t)||q.t==='未分類')?q.t:'未分類'})).filter(q=>typeof q.u==='string'&&q.u.startsWith('data:image/'))}));
   const mk=async(x,ph)=>{const out=[];for(const q of ph){const id=uid();await phPut(id,q.u);out.push({id,t:q.t})}
-    return normDef({id:uid(),n:String(x.n??''),pos:x.pos,look:x.look,sub:x.sub,causes:String(x.causes??''),fix:String(x.fix??''),acts:(x.acts||[]).map(String),photos:out})};
+    return normDef({id:uid(),n:String(x.n??''),kind:x.kind,num:x.num,pos:x.pos,look:x.look,sub:x.sub,causes:String(x.causes??''),fix:String(x.fix??''),acts:(x.acts||[]).map(String),photos:out})};
   if(imMode==='merge'){const me=P();let na=0,ng=0,nd=0,np=0,skip=0;
     for(const a of clean){if(me.clean.some(m=>m.n===a.n))skip++;else{me.clean.push(a);na++}}
     for(const g of glues){if(me.glues.some(m=>m.n===g.n))skip++;else{me.glues.push(g);ng++}}
@@ -501,6 +508,14 @@ const shrink=f=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f)
 
 /* defects */
 const TPL=[
+ {n:'DT 值偏高',kind:'數值異常',num:{item:'DT',unit:'',lo:'',hi:''},pos:[],look:[],sub:[],causes:'（請補上現場常見原因）',fix:'拆塗頭清潔\n換濾芯\npump 重置'},
+ {n:'霧度偏離規格',kind:'數值異常',num:{item:'霧度',unit:'%',lo:'',hi:''},pos:[],look:[],sub:[],causes:'膜厚變化\n塗液粒子分散或沉降\n烘乾條件變化\n配方批次差異',fix:'量膜厚，調 RPM 或頻率\n確認塗液攪拌\n確認烘箱設定'},
+ {n:'b 值偏離規格',kind:'數值異常',num:{item:'b 值',unit:'',lo:'',hi:''},pos:[],look:[],sub:[],causes:'膜厚變化（干涉色）\n塗液或基材批次差異\n固化條件變化',fix:'量膜厚分佈\n確認基材和塗液批號\n確認固化條件'},
+ {n:'pump 出膠不穩',kind:'設備異常',num:{},pos:[],look:[],sub:[],causes:'pump 內有氣泡\n濾芯阻塞，壓差上升\n供膠斷料或吸入空氣\npump 磨損',fix:'Pump 消泡\n看濾芯壓差\n檢查供膠桶液位和接頭\n重置 pump'},
+ {n:'張力或機速波動',kind:'設備異常',num:{},pos:[],look:[],sub:[],causes:'張力控制參數\n捲徑變化\n驅動或軸承異常',fix:'看張力和機速紀錄\n確認控制參數\n通知設備'},
+ {n:'烘箱溫度異常',kind:'設備異常',num:{},pos:[],look:[],sub:[],causes:'加熱器或溫控異常\n風量變化\n感測器偏移',fix:'對照設定值和實際值\n確認風量\n通知設備'},
+ {n:'膠的黏度／固含量異常',kind:'原物料異常',num:{},pos:[],look:[],sub:[],causes:'批次差異\n溶劑揮發\n調膠比例錯誤\n放置過久',fix:'重新量黏度和固含量\n核對調膠紀錄和批號\n稀釋或重調'},
+ {n:'基材來料異常',kind:'原物料異常',num:{},pos:[],look:[],sub:[],causes:'表面污染\n表面能偏低\n皺折、刮傷',fix:'記錄基材批號\n測達因值\n換批確認'},
  {n:'MD 條紋（連續直線）',pos:['局部','全幅寬'],look:['MD 向'],sub:['MD 向：連續','MD 向：無週期'],causes:'塗頭唇口有異物、乾膠或刮傷\n塗液有顆粒、凝膠，濾芯失效\n塗頭內殘留氣泡',fix:'看條紋位置是否固定：固定多為唇口異物，先擦拭唇口\n檢查濾芯壓差，必要時更換\n排泡後再觀察\n仍無改善再拆塗頭清潔'},
  {n:'MD 週期性斷續紋',pos:['全幅寬'],look:['MD 向'],sub:['MD 向：不連續','MD 向：有週期'],causes:'pump 脈動\n背輥偏心或振動\n機速、張力波動',fix:'量週期間距：間距 = 機速 ÷ 頻率，換算後對照 pump 轉速和輥的轉速找來源\n確認 pump 狀態，必要時重置\n檢查背輥和驅動'},
  {n:'TD 橫紋（貫穿全幅）',pos:['全幅寬'],look:['TD 向'],sub:['TD 向：貫穿'],causes:'pump 脈動或流量瞬間變化\n機速、張力瞬間波動\n塗頭與背輥間隙不穩\n接頭、停機再開造成',fix:'看是否規律出現，規律多為設備週期，對照 pump 和輥的轉速\n確認張力和機速紀錄\n確認 pump 狀態'},
@@ -511,20 +526,20 @@ const TPL=[
  {n:'兩側偏薄／厚邊',pos:['局部','O 側','M 側'],look:['其他'],sub:[],causes:'兩側 gap 不一致\nshim 端部設計或磨損\n黏度變化造成邊緣堆積\n剛開塗流場還沒穩定',fix:'比較首件和尾件，尾件正常多為開塗未穩\n量兩側 gap\n檢查 shim 片'},
  {n:'霧度不均／白化',pos:['全幅寬','局部'],look:['其他'],sub:[],causes:'溶劑揮發太快，吸濕白化\n烘箱溫度、風量分佈不均\n塗液分散不良或粒子沉降\n膜厚不均',fix:'確認環境濕度和烘箱設定\n檢查塗液是否有攪拌、有無沉降\n量膜厚分佈'},
  {n:'斷膜／漏塗',pos:['全幅寬'],look:['其他'],sub:[],causes:'流量不足或機速太快\ngap 太大\n供膠斷料\n基材靜電或表面污染',fix:'先確認供膠桶和 pump 是否正常出膠\n降機速或提高流量確認是否恢復\n量 gap'}];
-let fRng=new Set(),fSide=new Set(),fLook=new Set(),fSub=new Set(),defOpen=null,defEdit=false;
+let fKind=new Set(),fRng=new Set(),fSide=new Set(),fLook=new Set(),fSub=new Set(),defOpen=null,defEdit=false;
 const chips=(id,arr,set,lab=v=>v)=>{$(id).innerHTML=arr.map(v=>`<button data-v="${v}" class="${set.has(v)?'on':''}">${lab(v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set.has(b.dataset.v)?set.delete(b.dataset.v):set.add(b.dataset.v);renderDefects()}};
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
-const tagsOf=d=>[...d.pos,...d.look.map(m=>{const x=d.sub.filter(v=>v.startsWith(m+'：')).map(v=>v.split('：')[1]);return x.length?`${m}（${x.join('、')}）`:m})];
+const tagsOf=d=>d.kind!=='外觀缺陷'?[d.kind,...(d.kind==='數值異常'&&d.num.item?[d.num.item+(specTxt(d.num)?'（'+specTxt(d.num)+'）':'')]:[]),...d.pos]:[...d.pos,...d.look.map(m=>{const x=d.sub.filter(v=>v.startsWith(m+'：')).map(v=>v.split('：')[1]);return x.length?`${m}（${x.join('、')}）`:m})];
 async function thumb(d){const p=d.photos[0];return p?await phGet(p.id):null}
 async function renderDefects(){
   [...fSub].forEach(v=>{if(!fLook.has(v.split('：')[0]))fSub.delete(v)});
-  chips('#f-rng',RANGE,fRng);chips('#f-side',SIDE,fSide);chips('#f-look',LOOK,fLook);
+  chips('#f-kind',KINDS,fKind);chips('#f-rng',RANGE,fRng);chips('#f-side',SIDE,fSide);chips('#f-look',LOOK,fLook);
   const subs=[...fLook].flatMap(m=>(SUB[m]||[]).map(x=>m+'：'+x));
   $('#f-sub').style.display=subs.length?'':'none';chips('#f-sub',subs,fSub,v=>v.replace('：',' '));
-  const p=P(),list=p.defects.filter(d=>(!fRng.size||d.pos.some(v=>fRng.has(v)))&&(!fSide.size||d.pos.some(v=>fSide.has(v)))&&(!fLook.size||d.look.some(v=>fLook.has(v)))&&[...fSub].every(v=>d.sub.includes(v)));
+  const p=P(),list=p.defects.filter(d=>(!fKind.size||fKind.has(d.kind))&&(!fRng.size||d.pos.some(v=>fRng.has(v)))&&(!fSide.size||d.pos.some(v=>fSide.has(v)))&&(!fLook.size||d.look.some(v=>fLook.has(v)))&&[...fSub].every(v=>d.sub.includes(v)));
   const th=await Promise.all(list.map(thumb));
-  $('#def-list').innerHTML=list.map((d,i)=>`<button class="di" data-d="${d.id}"><span class="th" ${th[i]?`style="background-image:url('${th[i]}')"`:''}>${th[i]?'':'沒有照片'}</span><span><b>${esc(d.n)}</b><small>${esc(tagsOf(d).join('・'))}</small></span></button>`).join('')||`<p class="note">${p.defects.length?'沒有符合篩選的缺陷':'這個專案還沒有缺陷資料。可以新增，或載入通用範本再改成現場的內容。'}</p>`;
-  $('#def-tpl').style.display=p.defects.length?'none':'';
+  $('#def-list').innerHTML=list.map((d,i)=>`<button class="di" data-d="${d.id}"><span class="th" ${th[i]?`style="background-image:url('${th[i]}')"`:''}>${th[i]?'':'沒有照片'}</span><span><b>${esc(d.n)}</b><small>${esc(tagsOf(d).join('・'))}</small></span></button>`).join('')||`<p class="note">${p.defects.length?'沒有符合篩選的缺陷':'這個專案還沒有異常資料。可以新增，或載入通用範本再改成現場的內容。'}</p>`;
+  $('#def-tpl').style.display=TPL.some(t=>!p.defects.some(x=>x.n===t.n))?'':'none';
   renderDefView();
 }
 const phGroups=async(d,edit)=>{const urls=await Promise.all(d.photos.map(p=>phGet(p.id)));
@@ -546,27 +561,32 @@ async function renderDefView(){
     ${acts.length?`<div class="lbl">相關動作</div>${acts.map(a=>`<div class="act"><span>${esc(a.n)}<small style="color:var(--soft)">　${+a.m?hm(+a.m)+' 小時':'未填'}</small></span><button class="btn" data-addact="${a.id}">加進排程</button></div>`).join('')}`:''}
     <div class="btns"><button class="btn pri" id="dv-edit">編輯</button><button class="btn" id="dv-back">返回列表</button></div><p class="note" id="dv-msg"></p>`;
   }else{
-    v.innerHTML=`<h2>編輯缺陷</h2>
+    v.innerHTML=`<h2>編輯異常</h2>
     <label>名稱<input id="de-n" value="${esc(d.n)}"></label>
+    <div class="lbl" style="margin-top:10px">大類</div><div class="ck">${KINDS.map(k=>`<label><input type="radio" name="de-k" data-dk="${k}" ${d.kind===k?'checked':''}> ${k}</label>`).join('')}</div>
+    <div id="de-numblk" style="display:${d.kind==='數值異常'?'':'none'}"><div class="f" style="margin-bottom:10px">
+      <label>量測項目<input id="de-ni" value="${esc(d.num.item)}" placeholder="例如 DT"></label><label>單位（可不填）<input id="de-nu" value="${esc(d.num.unit)}"></label>
+      <label>規格下限（可不填）<input id="de-nl" type="number" inputmode="decimal" value="${esc(d.num.lo)}"></label><label>規格上限（可不填）<input id="de-nh" type="number" inputmode="decimal" value="${esc(d.num.hi)}"></label></div></div>
     <div class="lbl" style="margin-top:10px">範圍</div><div class="ck">${RANGE.map(x=>`<label><input type="checkbox" data-dp="${x}" ${d.pos.includes(x)?'checked':''}> ${x}</label>`).join('')}</div>
     <div class="lbl">側別</div><div class="ck">${SIDE.map(x=>`<label><input type="checkbox" data-dp="${x}" ${d.pos.includes(x)?'checked':''}> ${x}</label>`).join('')}</div>
-    <div class="lbl">外觀</div>${LOOK.map(m=>`<div class="ck" style="margin:2px 0 6px"><label><input type="checkbox" data-dl="${m}" ${d.look.includes(m)?'checked':''}> <b>${m}</b></label>${(SUB[m]||[]).map(x=>`<label><input type="checkbox" data-ds="${m}：${x}" ${d.sub.includes(m+'：'+x)?'checked':''}> ${x}</label>`).join('')}</div>`).join('')}
-    <div style="margin-top:10px">${await phGroups(d,true)}</div>
+    <div id="de-lookblk" style="display:${d.kind==='外觀缺陷'?'':'none'}"><div class="lbl">外觀</div>${LOOK.map(m=>`<div class="ck" style="margin:2px 0 6px"><label><input type="checkbox" data-dl="${m}" ${d.look.includes(m)?'checked':''}> <b>${m}</b></label>${(SUB[m]||[]).map(x=>`<label><input type="checkbox" data-ds="${m}：${x}" ${d.sub.includes(m+'：'+x)?'checked':''}> ${x}</label>`).join('')}</div>`).join('')}
+    </div><div style="margin-top:10px">${await phGroups(d,true)}</div>
     <label>可能原因（一行一個，常見的放前面）<textarea class="t" id="de-c">${esc(d.causes)}</textarea></label>
     <label style="margin-top:10px">處置手段／檢查順序（一行一個，報告會列出來直接點選）<textarea class="t" id="de-f">${esc(d.fix)}</textarea></label>
     <div class="lbl" style="margin-top:10px">相關的耗時動作（有估計時間的才放，報告和排程會用到）</div>
     <div class="ck">${P().clean.map(a=>`<label><input type="checkbox" data-da="${esc(a.n)}" ${(d.acts||[]).includes(a.n)?'checked':''}> ${esc(a.n)}</label>`).join('')||'<span class="note">設定頁還沒有動作</span>'}</div>
-    <div class="btns"><button class="btn pri" id="de-save">儲存</button><button class="btn" id="de-cancel">取消</button><button class="btn" id="de-del">刪除此缺陷</button></div>
-    <div id="de-ask" class="warn" style="display:none">確定刪除這個缺陷和它的照片？<div class="btns"><button class="btn pri" id="de-yes">刪除</button><button class="btn" id="de-no">取消</button></div></div>`;
+    <div class="btns"><button class="btn pri" id="de-save">儲存</button><button class="btn" id="de-cancel">取消</button><button class="btn" id="de-del">刪除此項目</button></div>
+    <div id="de-ask" class="warn" style="display:none">確定刪除這個項目和它的照片？<div class="btns"><button class="btn pri" id="de-yes">刪除</button><button class="btn" id="de-no">取消</button></div></div>`;
   }
 }
-const readForm=d=>{d.n=$('#de-n').value||'未命名缺陷';d.pos=$$('[data-dp]').filter(x=>x.checked).map(x=>x.dataset.dp);
+const readForm=d=>{d.n=$('#de-n').value||'未命名';const k=$$('[data-dk]').find(x=>x.checked);if(k)d.kind=k.dataset.dk;
+  if($('#de-ni'))d.num={item:$('#de-ni').value,unit:$('#de-nu').value,lo:$('#de-nl').value,hi:$('#de-nh').value};d.pos=$$('[data-dp]').filter(x=>x.checked).map(x=>x.dataset.dp);
   d.sub=$$('[data-ds]').filter(x=>x.checked).map(x=>x.dataset.ds);
   d.look=$$('[data-dl]').filter(x=>x.checked||d.sub.some(v=>v.startsWith(x.dataset.dl+'：'))).map(x=>x.dataset.dl);
   d.causes=$('#de-c').value;d.fix=$('#de-f').value;d.acts=$$('[data-da]').filter(x=>x.checked).map(x=>x.dataset.da)};
 $('#def-list').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;defOpen=b.dataset.d;defEdit=false;renderDefView().then(()=>$('#def-view').scrollIntoView({behavior:'smooth',block:'start'}))};
-$('#def-new').onclick=()=>{const d={id:uid(),n:'新缺陷',pos:[],look:[],sub:[],causes:'',fix:'',acts:[],photos:[]};P().defects.unshift(d);save();defOpen=d.id;defEdit=true;renderDefects().then(()=>$('#def-view').scrollIntoView({behavior:'smooth',block:'start'}))};
-$('#def-tpl').onclick=()=>{P().defects.push(...TPL.map(t=>({...t,id:uid(),acts:[],photos:[]})));save();renderDefects()};
+$('#def-new').onclick=()=>{const d={id:uid(),n:'新異常',kind:fKind.size===1?[...fKind][0]:'外觀缺陷',num:normNum(),pos:[],look:[],sub:[],causes:'',fix:'',acts:[],photos:[]};P().defects.unshift(d);save();defOpen=d.id;defEdit=true;renderDefects().then(()=>$('#def-view').scrollIntoView({behavior:'smooth',block:'start'}))};
+$('#def-tpl').onclick=()=>{const p=P();p.defects.push(...TPL.filter(t=>!p.defects.some(x=>x.n===t.n)).map(t=>normDef(JSON.parse(JSON.stringify({...t,id:uid(),acts:[],photos:[]})))));save();renderDefects()};
 $('#def-view').onclick=async e=>{const t=e.target,d=P().defects.find(x=>x.id===defOpen);if(!d)return;
   if(t.id==='dv-edit'){defEdit=true;renderDefView()}
   else if(t.id==='dv-back'){defOpen=null;renderDefView();$('#def-list-card').scrollIntoView({behavior:'smooth'})}
@@ -577,17 +597,18 @@ $('#def-view').onclick=async e=>{const t=e.target,d=P().defects.find(x=>x.id===d
   else if(t.id==='de-del'){$('#de-ask').style.display='block'}
   else if(t.id==='de-no'){$('#de-ask').style.display='none'}
   else if(t.id==='de-yes'){for(const p of d.photos)await phDel(p.id);P().defects=P().defects.filter(x=>x!==d);save();defOpen=null;defEdit=false;renderDefects()}};
-$('#def-view').onchange=async e=>{const t=e.target;if(!t.dataset.pt)return;const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;
+$('#def-view').onchange=async e=>{const t=e.target;if(t.dataset.dk){$('#de-numblk').style.display=t.dataset.dk==='數值異常'?'':'none';$('#de-lookblk').style.display=t.dataset.dk==='外觀缺陷'?'':'none';return}if(!t.dataset.pt)return;const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;
   readForm(d);for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);d.photos.push({id,t:t.dataset.pt})}}save();await renderDefView();scrollTo(0,sc)};
 
 /* 異常報告 */
 const RES=['已恢復','觀察中','未恢復'];
 const nowLocal=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
 S.reports=S.reports||[];
-const blankDraft=()=>({id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',def:'',rng:[],side:[],photos:[],steps:[],res:'',scrap:'',note:''});
+const blankDraft=()=>({id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',def:'',kind:'',num:{...normNum(),v0:''},desc:'',rng:[],side:[],photos:[],steps:[],res:'',scrap:'',note:''});
 const EVAL=['已恢復','有改善','沒變化','變差'];
 const toSteps=r=>{if(Array.isArray(r.steps))return;const it=[...(r.fix||[]).map(n=>({n,m:0})),...(r.acts||[]).map((n,i)=>({n,m:(r.actMin&&r.actMin[i])||0}))];r.steps=it.length?[{items:it,ev:'',note:''}]:[];delete r.fix;delete r.acts;delete r.actMin};
-S.draft=S.draft||blankDraft();toSteps(S.draft);S.reports.forEach(toSteps);
+const fixR=r=>{toSteps(r);r.kind=r.kind||'外觀缺陷';r.num={...normNum(r.num),v0:r.num&&r.num.v0!=null?String(r.num.v0):''};r.desc=r.desc||''};
+S.draft=S.draft||blankDraft();fixR(S.draft);if(!S.draft.def)S.draft.kind='';S.reports.forEach(fixR);
 let curStep=0;
 const stepMin=st=>st.items.reduce((a,x)=>a+(+x.m||0),0);
 let roOpen=null;
@@ -599,7 +620,14 @@ async function renderRep(){
   $('#r-d').value=d.t.slice(0,10);$('#r-h').value=d.t.slice(11,16);$('#r-roll').value=d.roll;$('#r-scrap').value=d.scrap;$('#r-note').value=d.note;
   pickRow('#r-line',['A','B'],v=>d.line===v,v=>{d.line=v},v=>v);
   const defs=P().defects;
-  $('#r-def').innerHTML='<option value="">— 選擇缺陷 —</option>'+defs.map(x=>`<option value="${esc(x.n)}" ${x.n===d.def?'selected':''}>${esc(x.n)}</option>`).join('')+(d.def&&!defs.some(x=>x.n===d.def)?`<option selected>${esc(d.def)}</option>`:'');
+  $('#r-def').innerHTML='<option value="">— 選擇異常 —</option>'+KINDS.map(k=>{const it=defs.filter(x=>x.kind===k);return it.length?`<optgroup label="${k}">${it.map(x=>`<option value="${esc(x.n)}" ${x.n===d.def?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`:''}).join('')+(d.def&&!defs.some(x=>x.n===d.def)?`<option selected>${esc(d.def)}</option>`:'');
+  const K=d.kind||'外觀缺陷',isNum=K==='數值異常',n=d.num;
+  $('#r-num').innerHTML=isNum?`<div class="f">
+    <label>量測項目<input data-rn="item" value="${esc(n.item)}" placeholder="例如 DT"></label><label>起始值 <span class="rq">*</span><input data-rn="v0" type="number" inputmode="decimal" value="${esc(n.v0)}"></label>
+    <label>規格下限<input data-rn="lo" type="number" inputmode="decimal" value="${esc(n.lo)}"></label><label>規格上限<input data-rn="hi" type="number" inputmode="decimal" value="${esc(n.hi)}"></label></div>
+    ${inSpec(n.v0,n)===false?'<div class="warn">起始值超出規格</div>':''}`:'';
+  $('#r-desc').value=d.desc;$('#r-descl').firstChild.textContent=K==='設備異常'||K==='原物料異常'?'現象描述（和照片至少填一項）':'現象描述（可不填）';
+  $('#r-phlbl').innerHTML=K==='外觀缺陷'?'照片 <span class="rq">*</span>（至少一張）':K==='數值異常'?'照片（可不填）':'照片（和現象描述至少填一項）';
   pickRow('#r-rng',RANGE,v=>d.rng.includes(v),v=>{d.rng=tog(d.rng,v)});
   pickRow('#r-side',SIDE,v=>d.side.includes(v),v=>{d.side=tog(d.side,v)});
   const urls=await Promise.all(d.photos.map(p=>phGet(p.id)));
@@ -611,7 +639,7 @@ async function renderRep(){
   const opn=new Set($$('#r-steps details[open]').map(x=>x.dataset.c));
   $('#r-steps').innerHTML=d.steps.map((st,i)=>{const has=n=>st.items.some(x=>x.n===n),mins=stepMin(st);
     const head=`<div class="sth"><b>第 ${i+1} 步</b><button data-sup="${i}" aria-label="往前">↑</button><button data-sdn="${i}" aria-label="往後">↓</button><button data-sdel="${i}" aria-label="刪除這一步">×</button></div>`;
-    const sum=`<div class="ssum" data-sopen="${i}">${st.items.length?esc(st.items.map(x=>x.n).join(' ＋ ')):'<span class="note">還沒選處置</span>'}${mins?`<small style="color:var(--soft)">　${hm(mins)} 小時</small>`:''}${st.ev?`　→ <span class="ev ev-${st.ev}">${st.ev}</span>`:''}</div>`;
+    const sum=`<div class="ssum" data-sopen="${i}">${st.items.length?esc(st.items.map(x=>x.n).join(' ＋ ')):'<span class="note">還沒選處置</span>'}${mins?`<small style="color:var(--soft)">　${hm(mins)} 小時</small>`:''}${st.ev?`　→ <span class="ev ev-${st.ev}">${st.ev}</span>`:''}${d.kind==='數值異常'&&st.val!==''&&st.val!=null?`　<b>${esc(st.val)}</b>`:''}</div>`;
     if(i!==curStep)return `<div class="step">${head}${sum}</div>`;
     const chip=(n,m)=>`<button data-sit="${esc(n)}" data-m="${m}" class="${has(n)?'on':''}">${esc(n)}${m?`<small>${hm(m)}</small>`:''}</button>`;
     const custom=st.items.filter(x=>!x.m&&!fxl.includes(x.n));
@@ -622,12 +650,13 @@ async function renderRep(){
       ${CATS.map(c=>{const it=all.filter(a=>a.c===c);return it.length?`<details class="grp" data-c="${c}" ${opn.has(c)||it.some(a=>has(a.n))?'open':''}><summary>${c}</summary><div class="pick">${it.map(a=>chip(a.n,+a.m||0)).join('')}</div></details>`:''}).join('')||'<span class="note">設定頁還沒有動作</span>'}
       ${st.items.length>1?`<div class="warn">這一步同時改了 ${st.items.length} 個變因，之後比較難判斷是哪個有效</div>`:''}
       <div class="lbl" style="margin-top:10px">做完的結果</div><div class="pick">${EVAL.map(v=>`<button data-sev="${v}" class="${st.ev===v?'on':''}">${v}</button>`).join('')}</div>
-      <input type="text" data-snote placeholder="這一步的備註（可不填），例如：DT 從 1.9 降到 0.8" value="${esc(st.note||'')}">
+      ${d.kind==='數值異常'?`<label style="margin-top:8px">做完後的${esc(d.num.item||'量測值')}<input type="number" inputmode="decimal" data-sval value="${esc(st.val||'')}"></label>`:''}
+      <input type="text" data-snote placeholder="這一步的備註（可不填）" value="${esc(st.note||'')}" style="margin-top:8px">
     </div>`}).join('')||'<p class="note">還沒有處置步驟</p>';
 
   $('#r-tohist').textContent=`歷史報告（${S.reports.length} 份）↓`;
   pickRow('#r-res',RES,v=>d.res===v,v=>{d.res=d.res===v?'':v});
-  $('#r-list').innerHTML=S.reports.slice().reverse().map(r=>`<button data-rid="${r.id}"><b>${esc(r.t.replace('T',' '))}　${esc(r.line)} line${r.roll?'　卷 '+esc(r.roll):''}</b><small>${esc(r.def)}${r.res?'・'+esc(r.res):''}・照片 ${r.photos.length} 張</small></button>`).join('')||'<p class="note">還沒有報告</p>';
+  $('#r-list').innerHTML=S.reports.slice().reverse().map(r=>`<button data-rid="${r.id}"><b>${esc(r.t.replace('T',' '))}　${esc(r.line)} line${r.roll?'　卷 '+esc(r.roll):''}</b><small>${esc(r.kind)}：${esc(r.def)}${r.res?'・'+esc(r.res):''}${r.photos.length?'・照片 '+r.photos.length+' 張':''}</small></button>`).join('')||'<p class="note">還沒有報告</p>';
 }
 const bindTxt=(id,k)=>{$(id).oninput=e=>{D()[k]=e.target.value;save()}};
 const setT=()=>{D().t=($('#r-d').value||nowLocal().slice(0,10))+'T'+($('#r-h').value||'00:00');save()};$('#r-d').oninput=setT;$('#r-h').oninput=setT;bindTxt('#r-roll','roll');bindTxt('#r-scrap','scrap');bindTxt('#r-note','note');
@@ -642,34 +671,51 @@ $('#r-steps').onclick=e=>{const t=e.target.closest('button,[data-sopen]');if(!t)
   else if(t.dataset.sev!=null&&st){st.ev=st.ev===t.dataset.sev?'':t.dataset.sev}
   else if(t.dataset.saddbtn!=null&&st){const inp=$('#r-steps [data-sadd]'),v=inp.value.trim();if(!v)return;if(!st.items.some(x=>x.n===v))st.items.push({n:v,m:0})}
   else return;save();renderRep()};
-$('#r-steps').oninput=e=>{if(e.target.dataset.snote!=null&&D().steps[curStep]){D().steps[curStep].note=e.target.value;save()}};
+$('#r-steps').oninput=e=>{const st=D().steps[curStep];if(!st)return;if(e.target.dataset.snote!=null){st.note=e.target.value;save()}if(e.target.dataset.sval!=null){st.val=e.target.value;save()}};
 $('#r-steps').onkeydown=e=>{if(e.target.dataset.sadd!=null&&e.key==='Enter'){e.preventDefault();$('#r-steps [data-saddbtn]').click()}};
-$('#r-def').onchange=e=>{const d=D();d.def=e.target.value;const x=P().defects.find(v=>v.n===d.def);
+$('#r-num').oninput=e=>{const k=e.target.dataset.rn;if(!k)return;D().num[k]=e.target.value;save();if(k!=='item'){const w=$('#r-num .warn'),bad=inSpec(D().num.v0,D().num)===false;if(!!w!==bad)renderRep()}};
+$('#r-desc').oninput=e=>{D().desc=e.target.value;save()};
+$('#r-def').onchange=e=>{const d=D();d.def=e.target.value;const x=P().defects.find(v=>v.n===d.def);d.kind=x?x.kind:(d.def?'外觀缺陷':'');if(x&&x.kind==='數值異常')d.num={...x.num,v0:d.num.v0||''};
   if(x){if(!d.rng.length)d.rng=x.pos.filter(v=>RANGE.includes(v));if(!d.side.length)d.side=x.pos.filter(v=>SIDE.includes(v))}save();renderRep()};
 $('#r-ph').onchange=async e=>{const t=e.target.dataset.rpt;if(!t)return;for(const f of e.target.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);D().photos.push({id,t})}}save();renderRep()};
 $('#r-ph').onclick=async e=>{const id=e.target.dataset.rdel;if(!id)return;if(!S.reports.some(r=>r.photos.some(p=>p.id===id)))await phDel(id);D().photos=D().photos.filter(p=>p.id!==id);save();renderRep()};
 $('#r-clear').onclick=async()=>{const d=D();for(const p of d.photos)if(!S.reports.some(r=>r.photos.some(q=>q.id===p.id)))await phDel(p.id);S.draft=blankDraft();save();$('#r-warn').innerHTML='';renderRep()};
-$('#r-go').onclick=()=>{const d=D(),miss=[!d.def&&'缺陷類型',!d.photos.length&&'至少一張照片'].filter(Boolean);
+$('#r-go').onclick=()=>{const d=D(),K=d.kind||'外觀缺陷',miss=[!d.def&&'異常類型',
+  K==='外觀缺陷'&&!d.photos.length&&'至少一張照片',K==='數值異常'&&!isFinite(parseFloat(d.num.v0))&&'起始值',
+  (K==='設備異常'||K==='原物料異常')&&!d.photos.length&&!d.desc.trim()&&'照片或現象描述（至少一項）'].filter(Boolean);
   if(miss.length){warn('#r-warn',[`還沒填：${miss.join('、')}`]);return}$('#r-warn').innerHTML='';
-  const r=JSON.parse(JSON.stringify({...d,proj:P().name}));r.steps=r.steps.filter(st=>st.items.length);
+  const r=JSON.parse(JSON.stringify({...d,kind:K,proj:P().name}));r.steps=r.steps.filter(st=>st.items.length);
   if(r.id){const i=S.reports.findIndex(x=>x.id===r.id);if(i>=0)S.reports[i]=r;else S.reports.push(r)}else{r.id=uid();S.reports.push(r)}
   S.draft=blankDraft();S.draft.line=r.line;curStep=0;save();renderRep();openReport(r.id)};
 $('#r-list').onclick=e=>{const b=e.target.closest('[data-rid]');if(b)openReport(b.dataset.rid)};
+const numBlock=r=>{const n=r.num,pts=[['起始',n.v0],...r.steps.map((st,i)=>['第 '+(i+1)+' 步',st.val])].filter(p=>isFinite(parseFloat(p[1])));
+  const cell=v=>{const ok2=inSpec(v,n);return `<td style="${ok2===false?'color:#c0150c;font-weight:700':''}">${esc(v)}${ok2===false?'（超規）':''}</td>`};
+  let svg='';if(pts.length>=2){const W=640,H=200,P=36,vals=pts.map(p=>+p[1]),lim=[n.lo,n.hi].map(parseFloat).filter(isFinite),all=[...vals,...lim];
+    let mn=Math.min(...all),mx=Math.max(...all);if(mx===mn){mx+=1;mn-=1}const pad=(mx-mn)*.15;mn-=pad;mx+=pad;
+    const X=i=>P+i*(W-2*P)/(pts.length-1),Y=v=>H-P+-(v-mn)/(mx-mn)*(H-2*P);
+    svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="${esc(n.item)} 變化">
+    ${lim.map(v=>`<line x1="${P}" x2="${W-P}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8251a" stroke-dasharray="6 5"/><text x="${W-P}" y="${Y(v)-5}" font-size="12" text-anchor="end" fill="#c0150c">規格 ${v}</text>`).join('')}
+    <polyline fill="none" stroke="#111" stroke-width="2.5" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>
+    ${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${inSpec(v,n)===false?'#e8251a':'#111'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="13" text-anchor="middle" fill="#111">${v}</text><text x="${X(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="#555">${esc(pts[i][0])}</text>`).join('')}</svg>`}
+  return `<h3>${esc(n.item||'量測值')} 變化${specTxt(n)?'　<span style="font-weight:400;color:#555">'+esc(specTxt(n))+'</span>':''}</h3>
+  <table><tr>${pts.map(p=>`<th style="width:auto;text-align:center">${esc(p[0])}</th>`).join('')}</tr><tr>${pts.map(p=>cell(p[1])).join('')}</tr></table>${svg}`};
 async function openReport(id){const r=S.reports.find(x=>x.id===id);if(!r)return;roOpen=id;
   const urls=await Promise.all(r.photos.map(p=>phGet(p.id)));const dd=P().defects.find(x=>x.n===r.def);
-  const tags=dd?tagsOf(dd).filter(t=>!POS.includes(t)):[];
+  const tags=dd&&dd.kind==='外觀缺陷'?tagsOf(dd).filter(t=>!POS.includes(t)):[];
   const tot=r.steps.reduce((a,st)=>a+stepMin(st),0);
   const rows=r.steps.map((st,i)=>`<tr><td style="width:2.5em;text-align:center">${i+1}</td><td>${esc(st.items.map(x=>x.n).join(' ＋ '))}${st.items.length>1?'<br><small style="color:#a33">同時改了 '+st.items.length+' 個變因</small>':''}${st.note?'<br><small style="color:#555">'+esc(st.note)+'</small>':''}</td><td style="width:5em"><b>${esc(st.ev)||'—'}</b></td><td style="width:6em">${stepMin(st)?hm(stepMin(st))+' 小時':'—'}</td></tr>`).join('');
   $('#ro-doc').innerHTML=`<h1>塗布異常報告</h1><p class="sub2">${esc(r.t.replace('T',' '))}　${esc(r.proj||'')}</p>
   <table><tr><th>線別</th><td>${esc(r.line)} line</td><th>卷號</th><td>${esc(r.roll)||'—'}</td></tr>
-  <tr><th>缺陷</th><td colspan="3"><b>${esc(r.def)}</b>${tags.length?'<br>'+esc(tags.join('・')):''}</td></tr>
+  <tr><th>異常</th><td colspan="3"><b>${esc(r.def)}</b>　<span style="color:#555">${esc(r.kind)}</span>${tags.length&&r.kind==='外觀缺陷'?'<br>'+esc(tags.join('・')):''}${r.desc?'<br>'+esc(r.desc):''}</td></tr>
   <tr><th>範圍</th><td>${esc(r.rng.join('、'))||'—'}</td><th>側別</th><td>${esc(r.side.join('、'))||'—'}</td></tr></table>
-  <h3>照片</h3>${PT.map(t=>{const it=r.photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>p.t===t&&u);return it.length?`<div style="font-weight:700;margin:8px 0 4px">${t}</div><div class="pg">${it.map(([p,u],k)=>`<figure><img src="${u}" alt="${t}"><figcaption>${t} ${k+1}</figcaption></figure>`).join('')}</div>`:''}).join('')}
+  ${r.kind==='數值異常'?numBlock(r):''}
+  ${r.photos.length?'<h3>照片</h3>':''}${PT.map(t=>{const it=r.photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>p.t===t&&u);return it.length?`<div style="font-weight:700;margin:8px 0 4px">${t}</div><div class="pg">${it.map(([p,u],k)=>`<figure><img src="${u}" alt="${t}"><figcaption>${t} ${k+1}</figcaption></figure>`).join('')}</div>`:''}).join('')}
   <h3>處置步驟</h3>${r.steps.length?`<table class="st"><colgroup><col style="width:2.6em"><col><col style="width:5.5em"><col style="width:6.5em"></colgroup><tr><th>#</th><th>處置</th><th>評價</th><th>耗時</th></tr>${rows}${tot?`<tr><th colspan="3" style="text-align:right">耗時合計</th><td>${hm(tot)} 小時</td></tr>`:''}</table>`:'<p>—</p>'}
   <h3>結果</h3><table><tr><th>狀態</th><td>${esc(r.res)||'—'}</td><th>報廢</th><td>${r.scrap?esc(r.scrap)+' m':'—'}</td></tr>${r.note?`<tr><th>備註</th><td colspan="3">${esc(r.note)}</td></tr>`:''}</table>`;
   $('#ro-msg').textContent='';$('#ro-del').dataset.c='';$('#ro-del').textContent='刪除';$('#rep-out').style.display='block';$('#rep-out').scrollTop=0}
-const summary=r=>{const tot=r.steps.reduce((a,st)=>a+stepMin(st),0);return [`【塗布異常報告】${r.t.replace('T',' ')}`,`${r.line} line${r.roll?'　卷號 '+r.roll:''}`,`缺陷：${r.def}${r.rng.length||r.side.length?'（'+[...r.rng,...r.side].join('、')+'）':''}`,
-  ...r.steps.map((st,i)=>`${i+1}. ${st.items.map(x=>x.n).join(' ＋ ')}${st.ev?' → '+st.ev:''}${st.note?'（'+st.note+'）':''}`),tot?`耗時合計約 ${hm(tot)} 小時`:'',
+const summary=r=>{const tot=r.steps.reduce((a,st)=>a+stepMin(st),0),isN=r.kind==='數值異常',it=r.num.item||'量測值';return [`【塗布異常報告】${r.t.replace('T',' ')}`,`${r.line} line${r.roll?'　卷號 '+r.roll:''}`,`異常：${r.def}${r.rng.length||r.side.length?'（'+[...r.rng,...r.side].join('、')+'）':''}`,
+  r.desc?`現象：${r.desc}`:'',isN?`${it} 起始 ${r.num.v0}${specTxt(r.num)?'（'+specTxt(r.num)+'）':''}`:'',
+  ...r.steps.map((st,i)=>`${i+1}. ${st.items.map(x=>x.n).join(' ＋ ')}${st.ev?' → '+st.ev:''}${isN&&st.val!==''&&st.val!=null?`，${it} ${st.val}`:''}${st.note?'（'+st.note+'）':''}`),tot?`耗時合計約 ${hm(tot)} 小時`:'',
   r.res?`結果：${r.res}${r.scrap?'，報廢 '+r.scrap+' m':''}`:(r.scrap?`報廢 ${r.scrap} m`:''),r.note?`備註：${r.note}`:''].filter(Boolean).join('\n')};
 $('#ro-back').onclick=()=>{$('#rep-out').style.display='none';roOpen=null;if($('#pg-rep').classList.contains('on'))$('#r-hist').scrollIntoView({block:'start'})};
 $('#ro-print').onclick=()=>{try{window.print()}catch(e){$('#ro-msg').textContent='這裡不能列印，請在安裝好的 App 裡使用'}};
@@ -683,7 +729,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v9';$('#ver').textContent=APPVER;
+const APPVER='v10';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
