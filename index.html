@@ -283,6 +283,12 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
     <div class="btns"><button class="btn" id="gl-add">＋ 新增膠</button></div>
   </div>
   <div class="card wide">
+    <h2>App 更新</h2><p class="sub">有網路時按一下，直接從 GitHub 抓最新版本</p>
+    <div class="read" style="margin-bottom:10px"><div><small>目前版本</small><b id="ver"></b></div></div>
+    <div class="btns" style="margin-top:0"><button class="btn pri" id="upd">檢查更新</button></div>
+    <p class="note" id="upd-msg"></p>
+  </div>
+  <div class="card wide">
     <h2>專案</h2><p class="sub">動作時間表、膠清單和缺陷依專案分開存，資料只存在這支手機</p>
     <div class="f">
       <label>專案名稱<input id="pj-name" type="text"></label>
@@ -644,7 +650,24 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const APPVER='v8';$('#ver').textContent=APPVER;
+const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
+let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
+if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(wantReload)location.reload();else um('已下載新版本，按「檢查更新」或重新打開 App 就會套用')});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&swReg)swReg.update().catch(()=>{})})}
+$('#upd').onclick=async()=>{
+  if(!swOK){um('這是預覽版，不需要更新。請在安裝到主畫面的 App 裡使用');return}
+  if(!navigator.onLine){um('目前沒有網路，連上網路再按一次');return}
+  um('檢查中…');wantReload=true;
+  try{const r=swReg||await navigator.serviceWorker.getRegistration();if(!r){um('找不到更新服務，請重新打開 App 再試');return}
+    await r.update();const nw=r.installing||r.waiting;
+    if(!nw){wantReload=false;um(`已經是最新版本（${APPVER}）`);return}
+    um('找到新版本，下載中…');const done=()=>location.reload();
+    if(nw.state==='activated')done();else nw.addEventListener('statechange',()=>{if(nw.state==='activated')done()});
+    setTimeout(()=>{if(wantReload)location.reload()},8000)}
+  catch(e){wantReload=false;um('更新失敗，請確認網路後再試')}};
 }
 </script>
 </body>

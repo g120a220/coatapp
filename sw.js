@@ -1,7 +1,10 @@
-// 塗布現場計算：離線快取。改版時把 VERSION 加 1，手機連網開一次就會更新。
-const VERSION = 'coatapp-v7';
+// 塗布現場計算：離線快取。改版時 VERSION 要跟 index.html 的 APPVER 一起改。
+const VERSION = 'coatapp-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => {
+  // cache:'reload' 直接向 GitHub 抓，不用瀏覽器暫存，避免拿到舊檔
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
