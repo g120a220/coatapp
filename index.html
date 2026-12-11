@@ -347,7 +347,7 @@ const PT_LOOK=['拉膜外觀','黑膠板外觀','貼片外觀','貼片＋黑膠�
 const ptOf=k=>k==='外觀缺陷'||!k?PT_LOOK:PT_OTHER;
 const phSplit=(L,photos,urls)=>{const types=[...L,...(photos.some(p=>!L.includes(p.t))?['其他照片']:[])];
   return types.map(t=>[t,photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>(L.includes(t)?p.t===t:!L.includes(p.t))&&u)])};
-const KINDS=['外觀缺陷','數值異常','設備異常','原物料異常'];
+const KINDS=['外觀缺陷','數值異常'],DROPK=['設備異常','原物料異常'];
 const specTxt=n=>{const u=n.unit?' '+n.unit:'';return n.lo!==''&&n.hi!==''?`規格 ${n.lo}–${n.hi}${u}`:n.hi!==''?`規格 ≤ ${n.hi}${u}`:n.lo!==''?`規格 ≥ ${n.lo}${u}`:''};
 const inSpec=(v,n)=>{v=parseFloat(v);if(!isFinite(v))return null;const lo=parseFloat(n.lo),hi=parseFloat(n.hi);return !((isFinite(lo)&&v<lo)||(isFinite(hi)&&v>hi))};
 const normNum=x=>{x=x||{};const f=k=>x[k]==null?'':String(x[k]);return {item:f('item'),unit:f('unit'),lo:f('lo'),hi:f('hi')}};
@@ -364,7 +364,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.in){S={in:{...DEF},projects:[newProj('我的專案')],cur:0}}
 S.in={...DEF,...S.in};
-S.projects.forEach(p=>{p.clean=p.clean||[];p.glues=p.glues||[];p.defects=(p.defects||[]).map(normDef);p.clean.forEach(a=>{a.id=a.id||uid();a.c=CATS.includes(a.c)?a.c:'其他'})});
+S.projects.forEach(p=>{p.clean=p.clean||[];p.glues=p.glues||[];p.defects=(p.defects||[]).filter(d=>!(DROPK.includes(d.kind)&&!(d.photos||[]).length)).map(normDef);p.clean.forEach(a=>{a.id=a.id||uid();a.c=CATS.includes(a.c)?a.c:'其他'})});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>S.projects[S.cur]||S.projects[0];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -518,11 +518,6 @@ const TPL=[
  {n:'DT 值偏高',kind:'數值異常',num:{item:'DT',unit:'',lo:'',hi:''},pos:[],look:[],sub:[],causes:'（請補上現場常見原因）',fix:'拆塗頭清潔\n換濾芯\npump 重置'},
  {n:'霧度偏離規格',kind:'數值異常',num:{item:'霧度',unit:'%',lo:'',hi:''},pos:[],look:[],sub:[],causes:'膜厚變化\n塗液粒子分散或沉降\n烘乾條件變化\n配方批次差異',fix:'量膜厚，調 RPM 或頻率\n確認塗液攪拌\n確認烘箱設定'},
  {n:'b 值偏離規格',kind:'數值異常',num:{item:'b 值',unit:'',lo:'',hi:''},pos:[],look:[],sub:[],causes:'膜厚變化（干涉色）\n塗液或基材批次差異\n固化條件變化',fix:'量膜厚分佈\n確認基材和塗液批號\n確認固化條件'},
- {n:'pump 出膠不穩',kind:'設備異常',num:{},pos:[],look:[],sub:[],causes:'pump 內有氣泡\n濾芯阻塞，壓差上升\n供膠斷料或吸入空氣\npump 磨損',fix:'Pump 消泡\n看濾芯壓差\n檢查供膠桶液位和接頭\n重置 pump'},
- {n:'張力或機速波動',kind:'設備異常',num:{},pos:[],look:[],sub:[],causes:'張力控制參數\n捲徑變化\n驅動或軸承異常',fix:'看張力和機速紀錄\n確認控制參數\n通知設備'},
- {n:'烘箱溫度異常',kind:'設備異常',num:{},pos:[],look:[],sub:[],causes:'加熱器或溫控異常\n風量變化\n感測器偏移',fix:'對照設定值和實際值\n確認風量\n通知設備'},
- {n:'膠的黏度／固含量異常',kind:'原物料異常',num:{},pos:[],look:[],sub:[],causes:'批次差異\n溶劑揮發\n調膠比例錯誤\n放置過久',fix:'重新量黏度和固含量\n核對調膠紀錄和批號\n稀釋或重調'},
- {n:'基材來料異常',kind:'原物料異常',num:{},pos:[],look:[],sub:[],causes:'表面污染\n表面能偏低\n皺折、刮傷',fix:'記錄基材批號\n測達因值\n換批確認'},
  {n:'MD 條紋（連續直線）',pos:['局部','全幅寬'],look:['MD 向'],sub:['MD 向：連續','MD 向：無週期'],causes:'塗頭唇口有異物、乾膠或刮傷\n塗液有顆粒、凝膠，濾芯失效\n塗頭內殘留氣泡',fix:'看條紋位置是否固定：固定多為唇口異物，先擦拭唇口\n檢查濾芯壓差，必要時更換\n排泡後再觀察\n仍無改善再拆塗頭清潔'},
  {n:'MD 週期性斷續紋',pos:['全幅寬'],look:['MD 向'],sub:['MD 向：不連續','MD 向：有週期'],causes:'pump 脈動\n背輥偏心或振動\n機速、張力波動',fix:'量週期間距：間距 = 機速 ÷ 頻率，換算後對照 pump 轉速和輥的轉速找來源\n確認 pump 狀態，必要時重置\n檢查背輥和驅動'},
  {n:'TD 橫紋（貫穿全幅）',pos:['全幅寬'],look:['TD 向'],sub:['TD 向：貫穿'],causes:'pump 脈動或流量瞬間變化\n機速、張力瞬間波動\n塗頭與背輥間隙不穩\n接頭、停機再開造成',fix:'看是否規律出現，規律多為設備週期，對照 pump 和輥的轉速\n確認張力和機速紀錄\n確認 pump 狀態'},
@@ -628,7 +623,7 @@ function pickRow(id,opts,isOn,onTap,lab=v=>v){const el=$(id);el.innerHTML=opts.m
 async function renderRep(){
   const d=D();if(!d.t){d.t=nowLocal();save()}
   $('#r-d').value=d.t.slice(0,10);$('#r-h').value=d.t.slice(11,16);$('#r-roll').value=d.roll;$('#r-scrap').value=d.scrap;$('#r-note').value=d.note;
-  pickRow('#r-line',['A','B'],v=>d.line===v,v=>{d.line=v},v=>v);
+  pickRow('#r-line',['A','B','A+B'],v=>d.line===v,v=>{d.line=v},v=>v);
   const defs=P().defects;
   $('#r-def').innerHTML='<option value="">— 選擇異常 —</option>'+KINDS.map(k=>{const it=defs.filter(x=>x.kind===k);return it.length?`<optgroup label="${k}">${it.map(x=>`<option value="${esc(x.n)}" ${x.n===d.def?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`:''}).join('')+(d.def&&!defs.some(x=>x.n===d.def)?`<option selected>${esc(d.def)}</option>`:'');
   const K=d.kind||'外觀缺陷',isNum=K==='數值異常',n=d.num;
@@ -636,8 +631,8 @@ async function renderRep(){
     <label>量測項目<input data-rn="item" value="${esc(n.item)}" placeholder="例如 DT"></label><label>起始值 <span class="rq">*</span><input data-rn="v0" type="number" inputmode="decimal" value="${esc(n.v0)}"></label>
     <label>規格下限<input data-rn="lo" type="number" inputmode="decimal" value="${esc(n.lo)}"></label><label>規格上限<input data-rn="hi" type="number" inputmode="decimal" value="${esc(n.hi)}"></label></div>
     ${inSpec(n.v0,n)===false?'<div class="warn">起始值超出規格</div>':''}`:'';
-  $('#r-desc').value=d.desc;$('#r-descl').firstChild.textContent=K==='設備異常'||K==='原物料異常'?'現象描述（和照片至少填一項）':'現象描述（可不填）';
-  $('#r-phlbl').innerHTML=K==='外觀缺陷'?'照片 <span class="rq">*</span>（至少一張）':K==='數值異常'?'照片（可不填）':'照片（和現象描述至少填一項）';
+  $('#r-desc').value=d.desc;$('#r-descl').firstChild.textContent='現象描述（可不填）';
+  $('#r-phlbl').innerHTML=K==='外觀缺陷'?'照片 <span class="rq">*</span>（至少一張）':'照片（可不填）';
   pickRow('#r-rng',RANGE,v=>d.rng.includes(v),v=>{d.rng=d.rng[0]===v?[]:[v];if(v!=='局部')d.side=[]});
   $('#r-sideblk').style.display=d.rng[0]==='局部'?'':'none';
   pickRow('#r-side',SIDE,v=>d.side.includes(v),v=>{d.side=tog(d.side,v)});
@@ -703,7 +698,7 @@ $('#r-ph').onclick=async e=>{const id=e.target.dataset.rdel;if(!id)return;if(!S.
 $('#r-clear').onclick=async()=>{const d=D();for(const p of d.photos)if(!S.reports.some(r=>r.photos.some(q=>q.id===p.id)))await phDel(p.id);S.draft=blankDraft();save();$('#r-warn').innerHTML='';renderRep()};
 $('#r-go').onclick=async()=>{const d=D(),K=d.kind||'外觀缺陷',miss=[!d.def&&'異常類型',
   K==='外觀缺陷'&&!d.photos.length&&!d.nowPh.length&&'至少一張照片',K==='數值異常'&&!isFinite(parseFloat(d.num.v0))&&'起始值',
-  (K==='設備異常'||K==='原物料異常')&&!d.photos.length&&!d.nowPh.length&&!d.desc.trim()&&'照片或現象描述（至少一項）'].filter(Boolean);
+  ].filter(Boolean);
   if(miss.length){warn('#r-warn',[`還沒填：${miss.join('、')}`]);return}$('#r-warn').innerHTML='';
   const dd0=P().defects.find(x=>x.n===d.def),refSrc=(dd0?dd0.photos:[]).filter(p=>d.refPh.includes(p.id));
   const nowSrc=(dd0?dd0.photos:[]).filter(p=>d.nowPh.includes(p.id));
@@ -776,7 +771,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v15';$('#ver').textContent=APPVER;
+const APPVER='v16';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
