@@ -175,6 +175,7 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 .rf input::-webkit-date-and-time-value{text-align:left}
 .rf .pick button{flex:1;height:48px}.lw{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
 .ref figure{cursor:pointer}.ref figure img{opacity:.55}.ref figure.on img{opacity:1;outline:3px solid var(--ink);outline-offset:-3px}
+.ref figure.ref img{outline:3px dashed var(--soft);outline-offset:-3px}.ref figure.now span{background:var(--red)}
 .ref figure span{position:absolute;left:6px;top:6px;background:#000b;color:#fff;font-size:13px;padding:2px 8px;border-radius:999px}
 .step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:light-dark(#fff,#151a1e)}
 .step.on{border:2px solid var(--ink)}
@@ -607,17 +608,17 @@ $('#def-view').onclick=async e=>{const t=e.target,d=P().defects.find(x=>x.id===d
 $('#def-view').onchange=async e=>{const t=e.target;
   if(t.dataset.dp==='局部'){$('#de-sideblk').style.display=t.checked?'':'none';return}
   if(t.dataset.dk){const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;readForm(d);save();await renderDefView();scrollTo(0,sc);return}if(!t.dataset.pt)return;const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;
-  readForm(d);for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);d.photos.push({id,t:t.dataset.pt})}}save();await renderDefView();scrollTo(0,sc)};
+  readForm(d);for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);d.photos.push({id,t:t.dataset.pt,at:Date.now()})}}save();await renderDefView();scrollTo(0,sc)};
 
 /* 異常報告 */
 const RES=['已恢復','觀察中','未恢復'];
 const nowLocal=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
 S.reports=S.reports||[];
-const blankDraft=()=>({refPh:[],id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',def:'',kind:'',num:{...normNum(),v0:''},desc:'',rng:[],side:[],photos:[],steps:[],res:'',scrap:'',note:''});
+const blankDraft=()=>({refPh:[],nowPh:[],id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',def:'',kind:'',num:{...normNum(),v0:''},desc:'',rng:[],side:[],photos:[],steps:[],res:'',scrap:'',note:''});
 const EVAL=['已恢復','有改善','沒變化','變差'];
 const toSteps=r=>{if(Array.isArray(r.steps))return;const it=[...(r.fix||[]).map(n=>({n,m:0})),...(r.acts||[]).map((n,i)=>({n,m:(r.actMin&&r.actMin[i])||0}))];r.steps=it.length?[{items:it,ev:'',note:''}]:[];delete r.fix;delete r.acts;delete r.actMin};
 const fixR=r=>{toSteps(r);r.kind=r.kind||'外觀缺陷';r.num={...normNum(r.num),v0:r.num&&r.num.v0!=null?String(r.num.v0):''};r.desc=r.desc||''};
-S.draft=S.draft||blankDraft();fixR(S.draft);S.draft.refPh=S.draft.refPh||[];S.reports.forEach(r=>{r.ref=r.ref||[]});if(!S.draft.def)S.draft.kind='';S.reports.forEach(fixR);
+S.draft=S.draft||blankDraft();fixR(S.draft);S.draft.refPh=S.draft.refPh||[];S.draft.nowPh=S.draft.nowPh||[];S.reports.forEach(r=>{r.ref=r.ref||[]});if(!S.draft.def)S.draft.kind='';S.reports.forEach(fixR);
 let curStep=0;
 const stepMin=st=>st.items.reduce((a,x)=>a+(+x.m||0),0);
 let roOpen=null;
@@ -645,9 +646,10 @@ async function renderRep(){
   $('#r-ph').innerHTML=phSplit(PL,d.photos,urls).map(([t,it])=>{
     return `<div style="font-size:14px;margin:6px 0 2px">${t}${it.length?'（'+it.length+'）':''}</div>${it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}"><button data-rdel="${p.id}" aria-label="刪除照片">×</button></figure>`).join('')}</div>`:''}${PL.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:15px;margin:2px 0 8px">＋ 拍照／選照片<input type="file" data-rpt="${t}" accept="image/*" multiple hidden></label>`:''}`}).join('');
   const dd=defs.find(x=>x.n===d.def),rel=(dd&&dd.acts)||[];
-  const dph=(dd&&dd.photos)||[];d.refPh=d.refPh.filter(id=>dph.some(p=>p.id===id));
+  const dph=(dd&&dd.photos)||[];d.refPh=d.refPh.filter(id=>dph.some(p=>p.id===id));d.nowPh=d.nowPh.filter(id=>dph.some(p=>p.id===id));
+  const roleOf=id=>d.nowPh.includes(id)?'now':d.refPh.includes(id)?'ref':'';
   if(dph.length){const ru=await Promise.all(dph.map(p=>phGet(p.id)));
-    $('#r-ref').innerHTML=`<div class="lbl" style="margin-top:6px">資料庫的參考照片（點選要附進報告的，不算本次照片）</div><div class="ph ref">${dph.map((p,i)=>ru[i]?`<figure data-ref="${p.id}" class="${d.refPh.includes(p.id)?'on':''}"><img src="${ru[i]}" alt="${esc(p.t)}"><span>${d.refPh.includes(p.id)?'✓ ':''}${esc(p.t)}</span></figure>`:'').join('')}</div>`}
+    $('#r-ref').innerHTML=`<div class="lbl" style="margin-top:6px">異常資料庫裡的照片（點一下切換：<b>本次</b> → <b>參考</b> → 不附）</div><p class="note" style="margin:0 0 6px">今天才加進資料庫的照片，會自動當成本次照片</p><div class="ph ref">${dph.map((p,i)=>{const ro=roleOf(p.id);return ru[i]?`<figure data-ref="${p.id}" class="${ro?'on':''} ${ro}"><img src="${ru[i]}" alt="${esc(p.t)}"><span>${ro==='now'?'本次・':ro==='ref'?'參考・':''}${esc(p.t)}</span></figure>`:''}).join('')}</div>`}
   else $('#r-ref').innerHTML='';
   const fxl=lines(dd&&dd.fix),all=P().clean;
   if(curStep>=d.steps.length)curStep=d.steps.length-1;
@@ -688,21 +690,25 @@ $('#r-steps').onclick=e=>{const t=e.target.closest('button,[data-sopen]');if(!t)
   else return;save();renderRep()};
 $('#r-steps').oninput=e=>{const st=D().steps[curStep];if(!st)return;if(e.target.dataset.snote!=null){st.note=e.target.value;save()}if(e.target.dataset.sval!=null){st.val=e.target.value;save()}};
 $('#r-steps').onkeydown=e=>{if(e.target.dataset.sadd!=null&&e.key==='Enter'){e.preventDefault();$('#r-steps [data-saddbtn]').click()}};
-const fillFromDef=(d,x)=>{if(!x)return;const rg=x.pos.filter(v=>RANGE.includes(v));d.rng=rg.length===1?rg:[];d.side=d.rng[0]==='局部'?x.pos.filter(v=>SIDE.includes(v)):[]};
-$('#r-ref').onclick=e=>{const f=e.target.closest('[data-ref]');if(!f)return;D().refPh=tog(D().refPh,f.dataset.ref);save();renderRep()};
+const today0=()=>{const t=new Date();t.setHours(0,0,0,0);return t.getTime()};
+const fillFromDef=(d,x)=>{if(!x)return;d.refPh=[];d.nowPh=x.photos.filter(p=>p.at&&p.at>=today0()-6*3600e3).map(p=>p.id);const rg=x.pos.filter(v=>RANGE.includes(v));d.rng=rg.length===1?rg:[];d.side=d.rng[0]==='局部'?x.pos.filter(v=>SIDE.includes(v)):[]};
+$('#r-ref').onclick=e=>{const f=e.target.closest('[data-ref]');if(!f)return;const d=D(),id=f.dataset.ref;
+  if(d.nowPh.includes(id)){d.nowPh=d.nowPh.filter(x=>x!==id);d.refPh.push(id)}else if(d.refPh.includes(id)){d.refPh=d.refPh.filter(x=>x!==id)}else d.nowPh.push(id);save();renderRep()};
 $('#r-num').oninput=e=>{const k=e.target.dataset.rn;if(!k)return;D().num[k]=e.target.value;save();if(k!=='item'){const w=$('#r-num .warn'),bad=inSpec(D().num.v0,D().num)===false;if(!!w!==bad)renderRep()}};
 $('#r-desc').oninput=e=>{D().desc=e.target.value;save()};
-$('#r-def').onchange=e=>{const d=D();d.def=e.target.value;d.refPh=[];const x=P().defects.find(v=>v.n===d.def);d.kind=x?x.kind:(d.def?'外觀缺陷':'');if(x&&x.kind==='數值異常')d.num={...x.num,v0:d.num.v0||''};
+$('#r-def').onchange=e=>{const d=D();d.def=e.target.value;d.refPh=[];d.nowPh=[];const x=P().defects.find(v=>v.n===d.def);d.kind=x?x.kind:(d.def?'外觀缺陷':'');if(x&&x.kind==='數值異常')d.num={...x.num,v0:d.num.v0||''};
   fillFromDef(d,x);save();renderRep()};
 $('#r-ph').onchange=async e=>{const t=e.target.dataset.rpt;if(!t)return;for(const f of e.target.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);D().photos.push({id,t})}}save();renderRep()};
 $('#r-ph').onclick=async e=>{const id=e.target.dataset.rdel;if(!id)return;if(!S.reports.some(r=>r.photos.some(p=>p.id===id)))await phDel(id);D().photos=D().photos.filter(p=>p.id!==id);save();renderRep()};
 $('#r-clear').onclick=async()=>{const d=D();for(const p of d.photos)if(!S.reports.some(r=>r.photos.some(q=>q.id===p.id)))await phDel(p.id);S.draft=blankDraft();save();$('#r-warn').innerHTML='';renderRep()};
 $('#r-go').onclick=async()=>{const d=D(),K=d.kind||'外觀缺陷',miss=[!d.def&&'異常類型',
-  K==='外觀缺陷'&&!d.photos.length&&'至少一張照片',K==='數值異常'&&!isFinite(parseFloat(d.num.v0))&&'起始值',
-  (K==='設備異常'||K==='原物料異常')&&!d.photos.length&&!d.desc.trim()&&'照片或現象描述（至少一項）'].filter(Boolean);
+  K==='外觀缺陷'&&!d.photos.length&&!d.nowPh.length&&'至少一張照片',K==='數值異常'&&!isFinite(parseFloat(d.num.v0))&&'起始值',
+  (K==='設備異常'||K==='原物料異常')&&!d.photos.length&&!d.nowPh.length&&!d.desc.trim()&&'照片或現象描述（至少一項）'].filter(Boolean);
   if(miss.length){warn('#r-warn',[`還沒填：${miss.join('、')}`]);return}$('#r-warn').innerHTML='';
   const dd0=P().defects.find(x=>x.n===d.def),refSrc=(dd0?dd0.photos:[]).filter(p=>d.refPh.includes(p.id));
-  const r=JSON.parse(JSON.stringify({...d,kind:K,proj:P().name}));r.ref=refSrc.map(p=>({id:p.id,t:p.t}));delete r.refPh;r.steps=r.steps.filter(st=>st.items.length);
+  const nowSrc=(dd0?dd0.photos:[]).filter(p=>d.nowPh.includes(p.id));
+  const r=JSON.parse(JSON.stringify({...d,kind:K,proj:P().name}));r.ref=refSrc.map(p=>({id:p.id,t:p.t}));delete r.refPh;delete r.nowPh;
+  for(const p of nowSrc){const u=await phGet(p.id);if(u){const id=uid();await phPut(id,u);r.photos.push({id,t:p.t,db:1})}}r.steps=r.steps.filter(st=>st.items.length);
   for(const p of r.ref){const u=await phGet(p.id),id=uid();if(u){await phPut(id,u);p.id=id}}r.ref=r.ref.filter(p=>p.id);
   if(r.id){const old=S.reports.find(x=>x.id===r.id);if(old)(old.ref||[]).forEach(p=>phDel(p.id));const i=S.reports.findIndex(x=>x.id===r.id);if(i>=0)S.reports[i]=r;else S.reports.push(r)}else{r.id=uid();S.reports.push(r)}
   S.draft=blankDraft();S.draft.line=r.line;curStep=0;save();renderRep();openReport(r.id)};
@@ -741,12 +747,12 @@ $('#ro-db').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)ret
   if(!d){$('#ro-msg').textContent=`異常資料庫裡沒有「${r.def}」，請先在異常頁建立`;return}
   if(!r.photos.length){$('#ro-msg').textContent='這份報告沒有本次照片';return}
   r.dbSaved=r.dbSaved||[];const have=new Set(await Promise.all(d.photos.map(p=>phGet(p.id))));let n=0;
-  for(const p of r.photos){if(r.dbSaved.includes(p.id))continue;const u=await phGet(p.id);if(!u||have.has(u))continue;const id=uid();await phPut(id,u);d.photos.push({id,t:p.t});r.dbSaved.push(p.id);n++}
+  for(const p of r.photos){if(p.db||r.dbSaved.includes(p.id))continue;const u=await phGet(p.id);if(!u||have.has(u))continue;const id=uid();await phPut(id,u);d.photos.push({id,t:p.t});r.dbSaved.push(p.id);n++}
   save();renderDefects();$('#ro-msg').textContent=n?`已把 ${n} 張照片加進異常資料庫的「${d.n}」`:'這些照片已經在資料庫裡了'};
 $('#ro-back').onclick=()=>{$('#rep-out').style.display='none';roOpen=null;if($('#pg-rep').classList.contains('on'))$('#r-hist').scrollIntoView({block:'start'})};
 $('#ro-print').onclick=()=>{try{window.print()}catch(e){$('#ro-msg').textContent='這裡不能列印，請在安裝好的 App 裡使用'}};
 $('#ro-copy').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;try{await navigator.clipboard.writeText(summary(r));$('#ro-msg').textContent='已複製，可以貼到 LINE'}catch(e){$('#ro-msg').textContent='無法自動複製'}};
-$('#ro-edit').onclick=()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;S.draft=JSON.parse(JSON.stringify(r));S.draft.refPh=[];curStep=0;save();$('#rep-out').style.display='none';$$('nav button').find(b=>b.dataset.p==='rep').click()};
+$('#ro-edit').onclick=()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;S.draft=JSON.parse(JSON.stringify(r));S.draft.refPh=[];S.draft.nowPh=[];curStep=0;save();$('#rep-out').style.display='none';$$('nav button').find(b=>b.dataset.p==='rep').click()};
 $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='再按一次確認刪除';return}
   const r=S.reports.find(x=>x.id===roOpen);S.reports=S.reports.filter(x=>x.id!==roOpen);
   if(r){r.photos.forEach(p=>{if(!D().photos.some(q=>q.id===p.id))phDel(p.id)});(r.ref||[]).forEach(p=>phDel(p.id))}if(D().id===roOpen)D().id=null;save();$('#rep-out').style.display='none';renderRep()};
@@ -755,7 +761,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v13';$('#ver').textContent=APPVER;
+const APPVER='v14';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
