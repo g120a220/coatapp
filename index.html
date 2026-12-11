@@ -562,7 +562,7 @@ async function renderDefView(){
     <div class="lbl">可能原因（較常見的在前）</div><ol class="cs">${lines(d.causes).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
     <div class="lbl">處置手段／檢查順序</div><ol class="fx">${lines(d.fix).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
     ${acts.length?`<div class="lbl">相關動作</div>${acts.map(a=>`<div class="act"><span>${esc(a.n)}<small style="color:var(--soft)">　${+a.m?hm(+a.m)+' 小時':'未填'}</small></span><button class="btn" data-addact="${a.id}">加進排程</button></div>`).join('')}`:''}
-    <div class="btns"><button class="btn pri" id="dv-edit">編輯</button><button class="btn" id="dv-back">返回列表</button></div><p class="note" id="dv-msg"></p>`;
+    <div class="btns"><button class="btn pri" id="dv-rep">用這個寫報告</button><button class="btn" id="dv-edit">編輯</button><button class="btn" id="dv-back">返回列表</button></div><p class="note" id="dv-msg"></p>`;
   }else{
     v.innerHTML=`<h2>編輯異常</h2>
     <label>名稱<input id="de-n" value="${esc(d.n)}"></label>
@@ -591,6 +591,7 @@ $('#def-list').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;def
 $('#def-new').onclick=()=>{const d={id:uid(),n:'新異常',kind:fKind.size===1?[...fKind][0]:'外觀缺陷',num:normNum(),pos:[],look:[],sub:[],causes:'',fix:'',acts:[],photos:[]};P().defects.unshift(d);save();defOpen=d.id;defEdit=true;renderDefects().then(()=>$('#def-view').scrollIntoView({behavior:'smooth',block:'start'}))};
 $('#def-tpl').onclick=()=>{const p=P();p.defects.push(...TPL.filter(t=>!p.defects.some(x=>x.n===t.n)).map(t=>normDef(JSON.parse(JSON.stringify({...t,id:uid(),acts:[],photos:[]})))));save();renderDefects()};
 $('#def-view').onclick=async e=>{const t=e.target,d=P().defects.find(x=>x.id===defOpen);if(!d)return;
+  if(t.id==='dv-rep'){const r=D();r.def=d.n;r.kind=d.kind;if(d.kind==='數值異常')r.num={...d.num,v0:''};fillFromDef(r,d);save();$$('nav button').find(b=>b.dataset.p==='rep').click();return}
   if(t.id==='dv-edit'){defEdit=true;renderDefView()}
   else if(t.id==='dv-back'){defOpen=null;renderDefView();$('#def-list-card').scrollIntoView({behavior:'smooth'})}
   else if(t.dataset.addact){const id=t.dataset.addact;S.in.cc[id]=(+S.in.cc[id]||0)+1;save();calc();$('#dv-msg').textContent='已加進「生產預估」的中間動作'}
@@ -680,10 +681,11 @@ $('#r-steps').onclick=e=>{const t=e.target.closest('button,[data-sopen]');if(!t)
   else return;save();renderRep()};
 $('#r-steps').oninput=e=>{const st=D().steps[curStep];if(!st)return;if(e.target.dataset.snote!=null){st.note=e.target.value;save()}if(e.target.dataset.sval!=null){st.val=e.target.value;save()}};
 $('#r-steps').onkeydown=e=>{if(e.target.dataset.sadd!=null&&e.key==='Enter'){e.preventDefault();$('#r-steps [data-saddbtn]').click()}};
+const fillFromDef=(d,x)=>{if(!x)return;const rg=x.pos.filter(v=>RANGE.includes(v));d.rng=rg.length===1?rg:[];d.side=d.rng[0]==='局部'?x.pos.filter(v=>SIDE.includes(v)):[]};
 $('#r-num').oninput=e=>{const k=e.target.dataset.rn;if(!k)return;D().num[k]=e.target.value;save();if(k!=='item'){const w=$('#r-num .warn'),bad=inSpec(D().num.v0,D().num)===false;if(!!w!==bad)renderRep()}};
 $('#r-desc').oninput=e=>{D().desc=e.target.value;save()};
 $('#r-def').onchange=e=>{const d=D();d.def=e.target.value;const x=P().defects.find(v=>v.n===d.def);d.kind=x?x.kind:(d.def?'外觀缺陷':'');if(x&&x.kind==='數值異常')d.num={...x.num,v0:d.num.v0||''};
-  if(x){const rg=x.pos.filter(v=>RANGE.includes(v));if(!d.rng.length&&rg.length===1)d.rng=rg;if(!d.side.length&&d.rng[0]==='局部')d.side=x.pos.filter(v=>SIDE.includes(v))}save();renderRep()};
+  fillFromDef(d,x);save();renderRep()};
 $('#r-ph').onchange=async e=>{const t=e.target.dataset.rpt;if(!t)return;for(const f of e.target.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);D().photos.push({id,t})}}save();renderRep()};
 $('#r-ph').onclick=async e=>{const id=e.target.dataset.rdel;if(!id)return;if(!S.reports.some(r=>r.photos.some(p=>p.id===id)))await phDel(id);D().photos=D().photos.filter(p=>p.id!==id);save();renderRep()};
 $('#r-clear').onclick=async()=>{const d=D();for(const p of d.photos)if(!S.reports.some(r=>r.photos.some(q=>q.id===p.id)))await phDel(p.id);S.draft=blankDraft();save();$('#r-warn').innerHTML='';renderRep()};
@@ -736,7 +738,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v11';$('#ver').textContent=APPVER;
+const APPVER='v12';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
