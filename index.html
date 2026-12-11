@@ -29,20 +29,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,
 <style>
 header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 14px;background:var(--win);color:var(--wink)}
 header h1{font-size:18px;margin:0;font-weight:700;flex:1}
-header select{font:inherit;font-size:15px;background:#252b31;color:var(--wink);border:1px solid #3a434b;border-radius:10px;padding:8px 10px;max-width:50vw}
+header select{font:inherit;font-size:16px;background:#252b31;color:var(--wink);border:1px solid #3a434b;border-radius:10px;padding:8px 10px;max-width:50vw}
 main{max-width:1100px;margin:0 auto;padding:14px max(3vw,12px)}
 .page{display:none}.page.on{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.page.on{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-.card h2{font-size:17px;margin:0 0 4px}.card .sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+.card h2{font-size:18px;margin:0 0 4px}.card .sub{color:var(--soft);font-size:14px;margin:0 0 12px}
 .read{background:var(--win);color:var(--wink);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 16px;margin-bottom:14px}
-.read div{display:flex;flex-direction:column}.read small{color:#9aa6b0;font-size:13px}
-.read b{font-size:clamp(26px,7vw,36px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.read b i{font-style:normal;font-size:15px;font-weight:400;color:#9aa6b0;margin-left:4px}
-.read .big b{font-size:clamp(34px,10vw,48px)}
+.read div{display:flex;flex-direction:column}.read small{color:#9aa6b0;font-size:14px}
+.read b{font-size:clamp(24px,6.5vw,30px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.read b i{font-style:normal;font-size:16px;font-weight:400;color:#9aa6b0;margin-left:4px}
+.read .big b{font-size:clamp(30px,8.5vw,38px)}
 .read .bad b{color:#ff6b5f}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 label{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
-input,select.in{font:inherit;font-size:18px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;width:100%;font-variant-numeric:tabular-nums}
+input,select.in{font:inherit;font-size:17px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;width:100%;font-variant-numeric:tabular-nums}
 input:focus,select:focus,button:focus-visible{outline:3px solid #4b8fd6;outline-offset:1px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
 .seg button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
@@ -50,7 +50,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #4b8fd6;outline-
 .btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .note{font-size:14px;color:var(--soft);margin:10px 0 0}
-.warn{background:var(--redsoft);color:light-dark(#8a130b,#ffb3ac);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.warn{background:var(--redsoft);color:light-dark(#8a130b,#ffb3ac);border-radius:10px;padding:10px 12px;font-size:16px;margin-top:10px}
 .lbl{font-size:14px;color:var(--soft);margin:4px 0 2px}
 </style>
 <header><h1>塗布現場計算</h1><select id="proj" aria-label="目前專案"></select></header>
@@ -59,7 +59,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #4b8fd6;outline-
 <!-- ===== 塗布條件 ===== -->
 <style>
 table{width:100%;border-collapse:collapse;font-size:16px}
-th{font-size:13px;color:var(--soft);font-weight:400;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:400;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.no td{color:var(--soft)}tr.no td.st{color:var(--red)}
@@ -131,7 +131,7 @@ tr.ok td{font-weight:700}
 .cl{display:grid;grid-template-columns:minmax(0,1fr) auto 44px 2.5ch 44px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .cl span{font-size:16px}.cl em{font-style:normal;color:var(--soft);font-size:14px;white-space:nowrap}
 .cl button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);font-size:22px;cursor:pointer}
-.cl b{min-width:2ch;text-align:center;font-size:18px}
+.cl b{min-width:2ch;text-align:center;font-size:16px;font-weight:700}
 .cl.sel span{font-weight:700}.cl em.no{color:var(--red)}
 details.grp{border-top:1px solid var(--line)}details.grp:first-of-type{border-top:0}
 details.grp summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
@@ -176,30 +176,30 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 .rf .pick button{flex:1;height:48px}.lw{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
 .ref figure{cursor:pointer}.ref figure img{opacity:.55}.ref figure.on img{opacity:1;outline:3px solid var(--ink);outline-offset:-3px}
 .ref figure.ref img{outline:3px dashed var(--soft);outline-offset:-3px}.ref figure.now span{background:var(--red)}
-.ref figure span{position:absolute;left:6px;top:6px;background:#000b;color:#fff;font-size:13px;padding:2px 8px;border-radius:999px}
+.ref figure span{position:absolute;left:6px;top:6px;background:#000b;color:#fff;font-size:14px;padding:2px 8px;border-radius:999px}
 .step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:light-dark(#fff,#151a1e)}
 .step.on{border:2px solid var(--ink)}
 .sth{display:flex;align-items:center;gap:6px}.sth b{flex:1;font-size:16px}
 .sth button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
-.ssum{font-size:15px;margin:6px 0 0;cursor:pointer}.ssum .ev{font-weight:700}
+.ssum{font-size:16px;margin:6px 0 0;cursor:pointer}.ssum .ev{font-weight:700}
 .ev-已恢復{color:light-dark(#11703a,#6fd69a)}.ev-有改善{color:light-dark(#1d5fa8,#8ab8ff)}.ev-沒變化{color:var(--soft)}.ev-變差{color:var(--red)}
-.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 12px}.addrow input{font-size:16px;min-height:44px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 12px}.addrow input{font-size:17px;min-height:44px}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.pick button{font:inherit;font-size:15px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
+.pick button{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
 .pick button.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
 .pick button small{font-weight:400;opacity:.75;margin-left:4px}
 .rl{display:grid;gap:8px}.rl button{text-align:left;font:inherit;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .rl b{display:block}.rl small{color:var(--soft)}
 #rep-out{position:fixed;inset:0;z-index:50;background:#fff;color:#111;overflow:auto;display:none}
 #rep-out .bar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#0c0f12}
-#rep-out .bar button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #3a434b;background:#252b31;color:#f2f5f7;cursor:pointer}
+#rep-out .bar button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #3a434b;background:#252b31;color:#f2f5f7;cursor:pointer}
 #rep-out .bar button.pri{background:#f2f5f7;color:#0c0f12;font-weight:700}
-.doc{max-width:760px;margin:0 auto;padding:24px 20px 60px;font-size:15px;line-height:1.55;color:#111}
-.doc h1{font-size:24px;margin:0 0 4px}.doc .sub2{color:#555;margin:0 0 16px}
+.doc{max-width:760px;margin:0 auto;padding:24px 20px 60px;font-size:14px;line-height:1.6;color:#111}
+.doc h1{font-size:22px;line-height:1.3;margin:0 0 4px}.doc .sub2{color:#555;font-size:12px;margin:0 0 16px}
 .doc h3{font-size:16px;margin:20px 0 8px;padding-left:8px;border-left:4px solid #e8251a}
-.doc table{width:100%;border-collapse:collapse;font-size:14px}.doc td,.doc th{border:1px solid #ccc;padding:6px 8px;text-align:left;white-space:normal}
-.doc table.st{table-layout:fixed}.doc table.st th{width:auto}.doc th{background:#f0f2f4;width:5em;font-weight:700;color:#111}
-.doc .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.doc figure{margin:0;break-inside:avoid}.doc figure{text-align:center;background:#f4f5f6;border:1px solid #ccc;border-radius:4px;padding:4px}.doc figure img{display:inline-block;width:auto;height:auto;max-width:100%;max-height:300px;vertical-align:middle}.doc figcaption{font-size:12px;color:#555;margin-top:2px}
+.doc table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}.doc td,.doc th{border:1px solid #ccc;padding:6px 8px;text-align:left;white-space:normal}
+.doc table.st{table-layout:fixed}.doc table.st th{width:auto}.doc th{background:#f0f2f4;width:5em;font-weight:700;color:#111;font-size:14px}
+.doc .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.doc figure{margin:0;break-inside:avoid}.doc figure{background:#f4f5f6;border:1px solid #ccc;border-radius:4px;padding:6px}.doc figure .bx{height:230px;display:flex;align-items:center;justify-content:center}.doc figure img{display:block;width:auto;height:auto;max-width:100%;max-height:230px}.doc figcaption{text-align:center}.doc figcaption{font-size:12px;color:#555;margin-top:2px}
 @media print{body>*:not(#rep-out){display:none!important}#rep-out{position:static;display:block!important;overflow:visible}#rep-out .bar,#ro-msg{display:none}.doc{padding:0;max-width:none}body{padding:0;background:#fff}}
 </style>
 <section class="page" id="pg-rep">
@@ -241,20 +241,20 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 <!-- ===== 缺陷 ===== -->
 <style>
 .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.fl button{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
+.fl button{font:inherit;font-size:16px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
 .fl button.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
 .dl{display:grid;gap:8px}
 .di{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;width:100%}
-.di .th{width:72px;height:72px;border-radius:8px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
-.di b{display:block;font-size:16px}.di small{color:var(--soft);font-size:13px}
+.di .th{width:72px;height:72px;border-radius:8px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:14px}
+.di b{display:block;font-size:16px}.di small{color:var(--soft);font-size:14px}
 .ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 12px}
 .ph figure{flex:0 0 min(86%,420px);scroll-snap-align:start;margin:0;position:relative}
 .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
 .ph figure button{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
 ol.cs,ol.fx{margin:4px 0 12px;padding-left:22px}ol.cs li,ol.fx li{margin:4px 0}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tags span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tags span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--soft)}
 .act{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px}.ck label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:15px}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px}.ck label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:16px}
 .ck input{width:22px;height:22px;min-height:0}
 textarea.t{font:inherit;font-size:16px;min-height:110px}
 </style>
@@ -275,12 +275,12 @@ textarea.t{font:inherit;font-size:16px;min-height:110px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 44px;gap:6px;margin-bottom:6px}
 .row.c{grid-template-columns:minmax(0,1fr) 110px 44px}
 .arow{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
-.arow input,.arow select{font:inherit;font-size:16px;min-height:44px;padding:8px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px}.arow .nm{grid-column:1/-1}
+.arow input,.arow select{font:inherit;font-size:17px;min-height:44px;padding:8px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px}.arow .nm{grid-column:1/-1}
 .arow button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
-.ghd{font-size:15px;font-weight:700;margin:14px 0 0}
-.row input{font-size:16px;min-height:44px;padding:8px}
+.ghd{font-size:16px;font-weight:700;margin:14px 0 0}
+.row input{font-size:17px;min-height:44px;padding:8px}
 .row button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
-.hd{display:grid;gap:6px;font-size:13px;color:var(--soft);margin-bottom:4px}
+.hd{display:grid;gap:6px;font-size:14px;color:var(--soft);margin-bottom:4px}
 textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:light-dark(#fff,#151a1e);color:var(--ink)}
 </style>
 <section class="page" id="pg-set">
@@ -327,7 +327,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--win);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{font:inherit;font-size:13px;padding:0 2px;color:#9aa6b0;background:none;border:0;min-height:56px;border-radius:12px;cursor:pointer}
+nav button{font:inherit;font-size:14px;padding:0 2px;color:#9aa6b0;background:none;border:0;min-height:56px;border-radius:12px;cursor:pointer}
 nav button.on{color:var(--wink);background:#252b31;font-weight:700}
 </style>
 <nav>
@@ -550,7 +550,7 @@ const phGroups=async(d,edit)=>{const urls=await Promise.all(d.photos.map(p=>phGe
   return phSplit(L,d.photos,urls).map(([t,it])=>{
     if(!edit&&!it.length)return'';
     return `<div class="lbl">${t}${it.length?'（'+it.length+'）':''}</div>`+(it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}">${edit?`<button data-delph="${p.id}" aria-label="刪除照片">×</button>`:''}</figure>`).join('')}</div>`:'')+
-      (edit&&L.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:15px;margin:2px 0 12px">＋ 加${t.endsWith("照片")?t:t+"照片"}<input type="file" data-pt="${t}" accept="image/*" multiple hidden></label>`:'')}).join('')};
+      (edit&&L.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px;margin:2px 0 12px">＋ 加${t.endsWith("照片")?t:t+"照片"}<input type="file" data-pt="${t}" accept="image/*" multiple hidden></label>`:'')}).join('')};
 async function renderDefView(){
   const v=$('#def-view'),d=P().defects.find(x=>x.id===defOpen);
   if(!d){v.innerHTML='<h2>缺陷內容</h2><p class="sub">點一個缺陷來看內容</p>';v.style.display=innerWidth>=860?'':'none';return}
@@ -640,7 +640,7 @@ async function renderRep(){
   const urls=await Promise.all(d.photos.map(p=>phGet(p.id)));
   const PL=ptOf(K);
   $('#r-ph').innerHTML=phSplit(PL,d.photos,urls).map(([t,it])=>{
-    return `<div style="font-size:14px;margin:6px 0 2px">${t}${it.length?'（'+it.length+'）':''}</div>${it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}"><button data-rdel="${p.id}" aria-label="刪除照片">×</button></figure>`).join('')}</div>`:''}${PL.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:15px;margin:2px 0 8px">＋ 拍照／選照片<input type="file" data-rpt="${t}" accept="image/*" multiple hidden></label>`:''}`}).join('');
+    return `<div style="font-size:14px;margin:6px 0 2px">${t}${it.length?'（'+it.length+'）':''}</div>${it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}"><button data-rdel="${p.id}" aria-label="刪除照片">×</button></figure>`).join('')}</div>`:''}${PL.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px;margin:2px 0 8px">＋ 拍照／選照片<input type="file" data-rpt="${t}" accept="image/*" multiple hidden></label>`:''}`}).join('');
   const dd=defs.find(x=>x.n===d.def),rel=(dd&&dd.acts)||[];
   const dph=(dd&&dd.photos)||[];d.refPh=d.refPh.filter(id=>dph.some(p=>p.id===id));d.nowPh=d.nowPh.filter(id=>dph.some(p=>p.id===id));
   const roleOf=id=>d.nowPh.includes(id)?'now':d.refPh.includes(id)?'ref':'';
@@ -717,21 +717,21 @@ const numBlock=r=>{const n=r.num,pts=[['起始',n.v0],...r.steps.map((st,i)=>['�
     svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="${esc(n.item)} 變化">
     ${lim.map(v=>`<line x1="${P}" x2="${W-P}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8251a" stroke-dasharray="6 5"/><text x="${W-P}" y="${Y(v)-5}" font-size="12" text-anchor="end" fill="#c0150c">規格 ${v}</text>`).join('')}
     <polyline fill="none" stroke="#111" stroke-width="2.5" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>
-    ${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${inSpec(v,n)===false?'#e8251a':'#111'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="13" text-anchor="middle" fill="#111">${v}</text><text x="${X(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="#555">${esc(pts[i][0])}</text>`).join('')}</svg>`}
+    ${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${inSpec(v,n)===false?'#e8251a':'#111'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="12" text-anchor="middle" fill="#111">${v}</text><text x="${X(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="#555">${esc(pts[i][0])}</text>`).join('')}</svg>`}
   return `<h3>${esc(n.item||'量測值')} 變化${specTxt(n)?'　<span style="font-weight:400;color:#555">'+esc(specTxt(n))+'</span>':''}</h3>
   <table><tr>${pts.map(p=>`<th style="width:auto;text-align:center">${esc(p[0])}</th>`).join('')}</tr><tr>${pts.map(p=>cell(p[1])).join('')}</tr></table>${svg}`};
 async function openReport(id){const r=S.reports.find(x=>x.id===id);if(!r)return;roOpen=id;
   const urls=await Promise.all(r.photos.map(p=>phGet(p.id))),rurls=await Promise.all((r.ref||[]).map(p=>phGet(p.id)));const dd=P().defects.find(x=>x.n===r.def);
   const tags=dd&&dd.kind==='外觀缺陷'?tagsOf(dd).filter(t=>!POS.includes(t)):[];
   const tot=r.steps.reduce((a,st)=>a+stepMin(st),0);
-  const rows=r.steps.map((st,i)=>`<tr><td style="width:2.5em;text-align:center">${i+1}</td><td>${esc(st.items.map(x=>x.n).join(' ＋ '))}${st.items.length>1?'<br><small style="color:#a33">同時改了 '+st.items.length+' 個變因</small>':''}${st.note?'<br><small style="color:#555">'+esc(st.note)+'</small>':''}</td><td style="width:5em"><b>${esc(st.ev)||'—'}</b></td><td style="width:6em">${stepMin(st)?hm(stepMin(st))+' 小時':'—'}</td></tr>`).join('');
+  const rows=r.steps.map((st,i)=>`<tr><td style="width:2.5em;text-align:center">${i+1}</td><td>${esc(st.items.map(x=>x.n).join(' ＋ '))}${st.items.length>1?'<br><small style="color:#a33;font-size:12px">同時改了 '+st.items.length+' 個變因</small>':''}${st.note?'<br><small style="color:#555;font-size:12px">'+esc(st.note)+'</small>':''}</td><td style="width:5em"><b>${esc(st.ev)||'—'}</b></td><td style="width:6em">${stepMin(st)?hm(stepMin(st))+' 小時':'—'}</td></tr>`).join('');
   $('#ro-doc').innerHTML=`<h1>塗布異常報告</h1><p class="sub2">${esc(r.t.replace('T',' '))}　${esc(r.proj||'')}</p>
   <table><tr><th>線別</th><td>${esc(r.line)} line</td><th>卷號</th><td>${esc(r.roll)||'—'}</td></tr>
   <tr><th>異常</th><td colspan="3"><b>${esc(r.def)}</b>　<span style="color:#555">${esc(r.kind)}</span>${tags.length&&r.kind==='外觀缺陷'?'<br>'+esc(tags.join('・')):''}${r.desc?'<br>'+esc(r.desc):''}</td></tr>
   <tr><th>範圍</th><td>${esc(r.rng.join('、'))||'—'}</td><th>側別</th><td>${r.rng[0]==='全幅寬'?'全部（O／C／M）':esc(r.side.join('、'))||'—'}</td></tr></table>
   ${r.kind==='數值異常'?numBlock(r):''}
-  ${r.photos.length?'<h3>本次照片</h3>':''}${phSplit(ptOf(r.kind),r.photos,urls).map(([t,it])=>{return it.length?`<div style="font-weight:700;margin:8px 0 4px">${t}</div><div class="pg">${it.map(([p,u],k)=>`<figure><img src="${u}" alt="${t}"><figcaption>${t} ${k+1}</figcaption></figure>`).join('')}</div>`:''}).join('')}
-  ${(r.ref||[]).some((p,i)=>rurls[i])?`<h3>參考照片 <span style="font-weight:400;color:#555">（異常資料庫的過去案例，非本次）</span></h3><div class="pg">${r.ref.map((p,i)=>rurls[i]?`<figure><img src="${rurls[i]}" alt="${esc(p.t)}"><figcaption>參考：${esc(p.t)}</figcaption></figure>`:'').join('')}</div>`:''}
+  ${r.photos.length?'<h3>本次照片</h3>':''}${phSplit(ptOf(r.kind),r.photos,urls).map(([t,it])=>{return it.length?`<div style="font-weight:700;font-size:14px;margin:10px 0 6px">${t}</div><div class="pg">${it.map(([p,u],k)=>`<figure><div class="bx"><img src="${u}" alt="${t}"></div><figcaption>${t} ${k+1}</figcaption></figure>`).join('')}</div>`:''}).join('')}
+  ${(r.ref||[]).some((p,i)=>rurls[i])?`<h3>參考照片 <span style="font-weight:400;color:#555">（異常資料庫的過去案例，非本次）</span></h3><div class="pg">${r.ref.map((p,i)=>rurls[i]?`<figure><div class="bx"><img src="${rurls[i]}" alt="${esc(p.t)}"></div><figcaption>參考：${esc(p.t)}</figcaption></figure>`:'').join('')}</div>`:''}
   <h3>處置步驟</h3>${r.steps.length?`<table class="st"><colgroup><col style="width:2.6em"><col><col style="width:5.5em"><col style="width:6.5em"></colgroup><tr><th>#</th><th>處置</th><th>評價</th><th>耗時</th></tr>${rows}${tot?`<tr><th colspan="3" style="text-align:right">耗時合計</th><td>${hm(tot)} 小時</td></tr>`:''}</table>`:'<p>—</p>'}
   <h3>結果</h3><table><tr><th>狀態</th><td>${esc(r.res)||'—'}</td><th>報廢</th><td>${r.scrap?esc(r.scrap)+' m':'—'}</td></tr>${r.note?`<tr><th>備註</th><td colspan="3">${esc(r.note)}</td></tr>`:''}</table>`;
   $('#ro-msg').textContent='';$('#ro-del').dataset.c='';$('#ro-del').textContent='刪除';$('#rep-out').style.display='block';$('#rep-out').scrollTop=0}
@@ -772,7 +772,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v18';$('#ver').textContent=APPVER;
+const APPVER='v19';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
