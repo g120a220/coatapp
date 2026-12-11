@@ -199,7 +199,7 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 .doc h3{font-size:16px;margin:20px 0 8px;padding-left:8px;border-left:4px solid #e8251a}
 .doc table{width:100%;border-collapse:collapse;font-size:14px}.doc td,.doc th{border:1px solid #ccc;padding:6px 8px;text-align:left;white-space:normal}
 .doc table.st{table-layout:fixed}.doc table.st th{width:auto}.doc th{background:#f0f2f4;width:5em;font-weight:700;color:#111}
-.doc .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.doc figure{margin:0;break-inside:avoid}.doc figure img{width:100%;max-height:300px;object-fit:contain;background:#f4f5f6;border:1px solid #ccc;border-radius:4px;display:block}.doc figcaption{font-size:12px;color:#555;margin-top:2px}
+.doc .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.doc figure{margin:0;break-inside:avoid}.doc figure{text-align:center;background:#f4f5f6;border:1px solid #ccc;border-radius:4px;padding:4px}.doc figure img{display:inline-block;width:auto;height:auto;max-width:100%;max-height:300px;vertical-align:middle}.doc figcaption{font-size:12px;color:#555;margin-top:2px}
 @media print{body>*:not(#rep-out){display:none!important}#rep-out{position:static;display:block!important;overflow:visible}#rep-out .bar,#ro-msg{display:none}.doc{padding:0;max-width:none}body{padding:0;background:#fff}}
 </style>
 <section class="page" id="pg-rep">
@@ -772,7 +772,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v17';$('#ver').textContent=APPVER;
+const APPVER='v18';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
