@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="塗布計算">
+<meta name="theme-color" content="#0c0f12">
+<title>塗布現場計算</title>
+<meta name="claude:search" content="塗布產線用的離線計算工具，分成塗布條件、配膠、生產預估、缺陷和設定五個分頁。可以用 pump、頻率、幅寬、機速換算濕膜和乾膜，換幅寬、機速或 pump 時算出新流量和頻率，也能計算外添加、稀釋、供膠桶可跑米數和完成時間，並依位置和方向查塗布缺陷的照片、原因和對策。外觀像機台的操作面板，大字讀數加上大按鈕，適合手機單手操作。">
+<style>
+/* VOICE: 機台旁的操作面板，直接、不囉嗦
+   IDEA: 塗布機的 HMI 面板：上方大讀數，下方大按鈕
+   PICTURE: 每頁頂端的黑色讀數窗就是主角
+   COLOUR and TYPE: 鋼灰面板、黑讀數窗、白字、警示紅；系統字體（離線可用）
+   LAYOUT: 單欄卡片，底部分頁列，寬螢幕兩欄 */
+:root{color-scheme:light dark;--bg:light-dark(#dde2e6,#14171a);--panel:light-dark(#f6f8f9,#1f2428);--ink:light-dark(#111417,#eef1f3);--soft:light-dark(#56606a,#9aa6b0);--line:light-dark(#c5ccd2,#323a41);--win:#0c0f12;--wink:#f2f5f7;--red:#e8251a;--redsoft:light-dark(#fde3e1,#4a1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 14px;background:var(--win);color:var(--wink)}
+header h1{font-size:18px;margin:0;font-weight:700;flex:1}
+header select{font:inherit;font-size:15px;background:#252b31;color:var(--wink);border:1px solid #3a434b;border-radius:10px;padding:8px 10px;max-width:50vw}
+main{max-width:1100px;margin:0 auto;padding:14px max(3vw,12px)}
+.page{display:none}.page.on{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.page.on{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:17px;margin:0 0 4px}.card .sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+.read{background:var(--win);color:var(--wink);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 16px;margin-bottom:14px}
+.read div{display:flex;flex-direction:column}.read small{color:#9aa6b0;font-size:13px}
+.read b{font-size:clamp(26px,7vw,36px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.read b i{font-style:normal;font-size:15px;font-weight:400;color:#9aa6b0;margin-left:4px}
+.read .big b{font-size:clamp(34px,10vw,48px)}
+.read .bad b{color:#ff6b5f}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--soft);gap:4px}
+input,select.in{font:inherit;font-size:18px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;width:100%;font-variant-numeric:tabular-nums}
+input:focus,select:focus,button:focus-visible{outline:3px solid #4b8fd6;outline-offset:1px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.seg button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+.btn.pri{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.warn{background:var(--redsoft);color:light-dark(#8a130b,#ffb3ac);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.lbl{font-size:14px;color:var(--soft);margin:4px 0 2px}
+</style>
+<header><h1>塗布現場計算</h1><select id="proj" aria-label="目前專案"></select></header>
+<main>
+
+<!-- ===== 塗布條件 ===== -->
+<style>
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:13px;color:var(--soft);font-weight:400;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.no td{color:var(--soft)}tr.no td.st{color:var(--red)}
+tr.ok td{font-weight:700}
+</style>
+<section class="page on" id="pg-coat">
+  <div class="card">
+    <h2>目前條件</h2><p class="sub">填入現在的設定，算出濕膜和乾膜</p>
+    <div class="read" id="r-coat"></div>
+    <div class="lbl">Pump（最大出膠量）</div>
+    <div class="seg" data-k="pump" data-opts="0.5,1.2,2.6" data-suf=" L"></div>
+    <div class="f">
+      <label>設定頻率（0–1800）<input data-k="set" type="number" inputmode="decimal"></label>
+      <label>機速 m/min<input data-k="v" type="number" inputmode="decimal"></label>
+      <label>幅寬 mm<input data-k="w" type="number" inputmode="decimal"></label>
+      <label>固含量 %<input data-k="s" type="number" inputmode="decimal"></label>
+    </div>
+    <div class="seg" data-fill="w" data-opts="1310,1470,1700,1960,2510"></div>
+    <div id="w-coat"></div>
+  </div>
+  <div class="card">
+    <h2>換條件</h2><p class="sub">膜厚維持跟「目前條件」一樣，換幅寬、機速或 pump 後，流量和頻率要設多少</p>
+    <div class="read" id="r-tgt"></div>
+    <div class="lbl">新的 Pump</div>
+    <div class="seg" data-k="pump2" data-opts="0.5,1.2,2.6" data-suf=" L"></div>
+    <div class="f">
+      <label>新機速 m/min<input data-k="v2" type="number" inputmode="decimal"></label>
+      <label>新幅寬 mm<input data-k="w2" type="number" inputmode="decimal"></label>
+    </div>
+    <div class="seg" data-fill="w2" data-opts="1310,1470,1700,1960,2510"></div>
+    <div id="w-tgt"></div>
+    <div class="btns"><button class="btn" id="to-tgt">重設成目前條件</button></div>
+    <div class="lbl" style="margin-top:14px">三顆 pump 對照</div>
+    <table><thead><tr><th>Pump</th><th>設定頻率</th><th>開度</th><th>狀態</th></tr></thead><tbody id="t-pump"></tbody></table>
+    <p class="note">建議開度 20%–90%（設定 360–1620）。出膠量以最大值線性粗估，未校正。</p>
+  </div>
+</section>
+
+<!-- ===== 配膠 ===== -->
+<section class="page" id="pg-mix">
+  <div class="card">
+    <h2>外添加</h2><p class="sub">在現有的膠裡補一種化學品，讓它在乾膜裡多幾 %</p>
+    <div class="read" id="r-add"></div>
+    <label style="margin-bottom:10px">選擇膠（自動帶入固含量）<select class="in" id="glue-add"></select></label>
+    <div class="f">
+      <label>剩餘膠量 kg<input data-k="am" type="number" inputmode="decimal"></label>
+      <label>膠的固含量 %<input data-k="as" type="number" inputmode="decimal"></label>
+      <label>化學品固含量 %<input data-k="ac" type="number" inputmode="decimal"></label>
+      <label>目前佔乾膜 %<input data-k="af" type="number" inputmode="decimal"></label>
+      <label>想多幾 %（佔乾膜）<input data-k="ad" type="number" inputmode="decimal"></label>
+    </div>
+    <div id="w-add"></div>
+    <p class="note">目前佔乾膜 %：配方裡原本沒有這個化學品就填 0。</p>
+  </div>
+  <div class="card">
+    <h2>稀釋</h2><p class="sub">固含量偏高時，算要加多少溶劑</p>
+    <div class="read" id="r-dil"></div>
+    <div class="f">
+      <label>膠量 kg<input data-k="dm" type="number" inputmode="decimal"></label>
+      <label>目前固含量 %<input data-k="ds" type="number" inputmode="decimal"></label>
+      <label>目標固含量 %<input data-k="dt" type="number" inputmode="decimal"></label>
+    </div>
+    <div id="w-dil"></div>
+  </div>
+</section>
+
+<!-- ===== 生產預估 ===== -->
+<style>
+.cl{display:grid;grid-template-columns:minmax(0,1fr) auto 44px 2.5ch 44px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cl span{font-size:16px}.cl em{font-style:normal;color:var(--soft);font-size:14px;white-space:nowrap}
+.cl button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);font-size:22px;cursor:pointer}
+.cl b{min-width:2ch;text-align:center;font-size:18px}
+.cl.sel span{font-weight:700}.cl em.no{color:var(--red)}
+details.grp{border-top:1px solid var(--line)}details.grp:first-of-type{border-top:0}
+details.grp summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:'＋';color:var(--soft);font-weight:400}details.grp[open] summary::after{content:'－'}
+details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;margin-right:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.chips span{background:var(--ink);color:var(--panel);border-radius:999px;padding:4px 10px;font-size:14px}
+</style>
+<section class="page" id="pg-prod">
+  <div class="card">
+    <h2>還要多久做完</h2><p class="sub">剩餘米數 ÷ 機速，加上中間要做的動作</p>
+    <div class="read" id="r-time"></div>
+    <div class="f">
+      <label>剩餘米數 m<input data-k="rm" type="number" inputmode="decimal"></label>
+      <label>機速 m/min<input data-k="rv" type="number" inputmode="decimal"></label>
+    </div>
+    <div class="lbl" style="margin-top:12px">中間要做的動作（按＋選進去，可選多次）</div><div class="chips" id="cl-chosen"></div>
+    <div id="cl-pick"></div>
+    <div class="btns"><button class="btn" id="from-coat">從塗布條件帶入機速、pump、頻率</button></div>
+  </div>
+  <div class="card">
+    <h2>塗液夠不夠</h2><p class="sub">用 pump 流量算供膠桶的膠還能跑多久、跑幾米</p>
+    <div class="read" id="r-liq"></div>
+    <div class="lbl">Pump</div>
+    <div class="seg" data-k="pump3" data-opts="0.5,1.2,2.6" data-suf=" L"></div>
+    <div class="f">
+      <label>設定頻率（0–1800）<input data-k="set3" type="number" inputmode="decimal"></label>
+      <label>流量 L/min<input id="flow3" type="text" readonly tabindex="-1"></label>
+      <label>供膠桶膠量 kg<input data-k="gk" type="number" inputmode="decimal"></label>
+      <label>攪拌下限 kg<input data-k="gx" type="number" inputmode="decimal"></label>
+    </div>
+    <div id="w-liq"></div>
+    <p class="note">機速和剩餘米數用上面「還要多久做完」的數字。以 1 kg ≈ 1 L 粗估，不考慮密度。可跑米數算到攪拌下限為止。</p>
+  </div>
+</section>
+
+<!-- ===== 缺陷 ===== -->
+<style>
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.fl button{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
+.fl button.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+.dl{display:grid;gap:8px}
+.di{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;width:100%}
+.di .th{width:72px;height:72px;border-radius:8px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:12px}
+.di b{display:block;font-size:16px}.di small{color:var(--soft);font-size:13px}
+.ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 12px}
+.ph figure{flex:0 0 min(86%,420px);scroll-snap-align:start;margin:0;position:relative}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.ph figure button{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
+ol.cs,ol.fx{margin:4px 0 12px;padding-left:22px}ol.cs li,ol.fx li{margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tags span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--soft)}
+.act{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px}.ck label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:15px}
+.ck input{width:22px;height:22px;min-height:0}
+textarea.t{font:inherit;font-size:16px;min-height:110px}
+</style>
+<section class="page" id="pg-def">
+  <div class="card" id="def-list-card">
+    <h2>缺陷查詢</h2><p class="sub">依範圍、側別和外觀篩選，點進去看照片、可能原因和對策</p>
+    <div class="lbl">範圍</div><div class="fl" id="f-rng"></div><div class="lbl">側別</div><div class="fl" id="f-side"></div>
+    <div class="lbl">外觀</div><div class="fl" id="f-look"></div><div class="fl" id="f-sub" style="display:none"></div>
+    <div class="dl" id="def-list"></div>
+    <div class="btns"><button class="btn" id="def-new">＋ 新增缺陷</button><button class="btn" id="def-tpl">載入通用缺陷範本</button></div>
+  </div>
+  <div class="card" id="def-view"></div>
+</section>
+
+<!-- ===== 設定 ===== -->
+<style>
+.row{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 44px;gap:6px;margin-bottom:6px}
+.row.c{grid-template-columns:minmax(0,1fr) 110px 44px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.arow input,.arow select{font:inherit;font-size:16px;min-height:44px;padding:8px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px}.arow .nm{grid-column:1/-1}
+.arow button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
+.ghd{font-size:15px;font-weight:700;margin:14px 0 0}
+.row input{font-size:16px;min-height:44px;padding:8px}
+.row button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
+.hd{display:grid;gap:6px;font-size:13px;color:var(--soft);margin-bottom:4px}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:light-dark(#fff,#151a1e);color:var(--ink)}
+</style>
+<section class="page" id="pg-set">
+  <div class="card">
+    <h2>動作時間表</h2><p class="sub">每個動作大概要多久（分鐘），依分類排列，生產預估會用到</p>
+    <div id="cl-edit"></div>
+    <div class="btns"><button class="btn" id="cl-add">＋ 新增動作</button></div>
+    <p class="note" id="cl-sample"></p>
+  </div>
+  <div class="card">
+    <h2>膠清單</h2><p class="sub">外添加計算可以直接選，自動帶入固含量</p>
+    <div class="hd row c"><span>名稱</span><span>固含量 %</span><span></span></div>
+    <div id="gl-edit"></div>
+    <div class="btns"><button class="btn" id="gl-add">＋ 新增膠</button></div>
+  </div>
+  <div class="card wide">
+    <h2>專案</h2><p class="sub">動作時間表、膠清單和缺陷依專案分開存，資料只存在這支手機</p>
+    <div class="f">
+      <label>專案名稱<input id="pj-name" type="text"></label>
+      <div class="btns" style="align-items:end;margin:0"><button class="btn" id="pj-new">＋ 新專案</button><button class="btn" id="pj-del">刪除此專案</button></div>
+    </div>
+    <div class="lbl" style="margin-top:16px">匯出給同事</div>
+    <div class="ck"><label><input type="checkbox" id="ex-ph" checked> 包含缺陷照片（檔案會比較大）</label></div>
+    <div class="btns" style="margin-top:0"><button class="btn pri" id="sh">分享專案檔（AirDrop 等）</button><button class="btn" id="cp">複製成文字</button></div>
+    <div class="lbl" style="margin-top:16px">從同事那裡匯入</div>
+    <div class="seg" id="im-mode"><button data-m="new" class="on">另開新專案</button><button data-m="merge">合併到目前專案</button></div>
+    <p class="note" id="im-hint" style="margin:0 0 10px">匯入成一個新專案，你原本的專案完全不受影響。</p>
+    <div class="btns" style="margin-top:0"><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">選擇專案檔<input type="file" id="im-file" accept=".json,application/json,text/plain" hidden></label></div>
+    <textarea id="io" placeholder="或把專案文字貼在這裡，再按「匯入貼上的文字」" style="margin-top:10px"></textarea>
+    <div class="btns"><button class="btn" id="im">匯入貼上的文字</button></div>
+    <p class="note" id="io-msg"></p>
+    <div id="del-ask" class="warn" style="display:none">確定刪除「<span id="del-n"></span>」？<div class="btns"><button class="btn pri" id="del-yes">刪除</button><button class="btn" id="del-no">取消</button></div></div>
+  </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--win);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{font:inherit;font-size:14px;color:#9aa6b0;background:none;border:0;min-height:56px;border-radius:12px;cursor:pointer}
+nav button.on{color:var(--wink);background:#252b31;font-weight:700}
+</style>
+<nav>
+  <button data-p="coat" class="on">塗布條件</button><button data-p="mix">配膠</button><button data-p="prod">生產預估</button><button data-p="def">缺陷</button><button data-p="set">設定</button>
+</nav>
+
+<script>
+{
+const KEY='coatapp.v1';
+const PUMPS=[0.5,1.2,2.6];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const CATS=['清潔','切換專案','Pump／塗頭','調膠／進膠','開塗／測試','其他'];
+const RANGE=['全幅寬','局部'],SIDE=['O 側','C 側','M 側'],POS=[...RANGE,...SIDE];
+const LOOK=['MD 向','TD 向','點狀','其他'];
+const SUB={'MD 向':['連續','不連續','有週期','無週期'],'TD 向':['貫穿','不貫穿'],'點狀':['有異物','無異物']};
+const PT=['拉膜外觀','黑膠板外觀','貼片外觀'];
+const normDef=d=>{const pm={'邊緣':'局部','中間':'局部','全幅':'全幅寬'},lm={'MD 條紋':'MD 向','TD 紋路':'TD 向'};
+  d.pos=[...new Set((d.pos||[]).map(v=>pm[v]||v).filter(v=>POS.includes(v)))];
+  d.look=[...new Set((d.look||[]).map(v=>lm[v]||(LOOK.includes(v)?v:'其他')))];
+  d.sub=(d.sub||[]).filter(v=>{const [m,x]=String(v).split('：');return d.look.includes(m)&&(SUB[m]||[]).includes(x)});
+  d.photos=(d.photos||[]).map(p=>typeof p==='string'?{id:p,t:'未分類'}:p).filter(p=>p&&p.id);return d};
+const newProj=name=>({id:uid(),name,clean:[],glues:[],defects:[]});
+const DEF={pump:'1.2',set:900,v:20,w:1310,s:30,pump2:'1.2',v2:25,w2:1310,
+  am:20,as:30,ac:100,af:0,ad:1,dm:20,ds:32,dt:30,
+  rm:3000,rv:20,pump3:'1.2',set3:900,gk:80,gx:20,cc:{}};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.in){S={in:{...DEF},projects:[newProj('我的專案')],cur:0}}
+S.in={...DEF,...S.in};
+S.projects.forEach(p=>{p.clean=p.clean||[];p.glues=p.glues||[];p.defects=(p.defects||[]).map(normDef);p.clean.forEach(a=>{a.id=a.id||uid();a.c=CATS.includes(a.c)?a.c:'其他'})});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S.projects[S.cur]||S.projects[0];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=k=>{const v=parseFloat(S.in[k]);return isFinite(v)?v:NaN};
+const ok=(...a)=>a.every(x=>isFinite(x));
+const fm=(x,d=1)=>isFinite(x)?x.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const cell=(lab,val,unit,cls='')=>`<div class="${cls}"><small>${lab}</small><b>${val}<i>${unit}</i></b></div>`;
+const warn=(id,msgs)=>{$(id).innerHTML=msgs.filter(Boolean).map(m=>`<div class="warn">${m}</div>`).join('')};
+const hm=min=>{if(!isFinite(min))return'—';const t=Math.round(min);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+
+/* inputs */
+function bindInputs(){
+  $$('input[data-k]').forEach(el=>{el.value=S.in[el.dataset.k]??'';el.oninput=()=>{S.in[el.dataset.k]=el.value;save();calc()}});
+  $$('.seg[data-k]').forEach(el=>{
+    const o=el.dataset.opts.split(','),nm=(el.dataset.names||'').split(','),suf=el.dataset.suf||'';
+    el.innerHTML=o.map((v,i)=>`<button data-v="${v}">${nm[i]||v+suf}</button>`).join('');
+    const mark=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(S.in[el.dataset.k])));
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.in[el.dataset.k]=b.dataset.v;mark();save();calc()};mark();
+  });
+  $$('.seg[data-fill]').forEach(el=>{
+    el.innerHTML=el.dataset.opts.split(',').map(v=>`<button data-v="${v}">${v}</button>`).join('');
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;setIn(el.dataset.fill,b.dataset.v)};
+  });
+}
+function setIn(k,v){S.in[k]=v;const el=$(`input[data-k="${k}"]`);if(el)el.value=v;save();calc()}
+
+/* calculations */
+function calc(){
+  // 目前條件
+  const cap=parseFloat(S.in.pump),set=n('set'),v=n('v'),w=n('w'),s=n('s');
+  const q=cap*set/1800,wet=q*1e6/(w*v),dry=wet*s/100,pct=set/18;
+  const pBad=ok(pct)&&(pct<20||pct>90);
+  $('#r-coat').innerHTML=cell('濕膜',fm(wet,1),'μm','big')+cell('乾膜（粗估）',fm(dry,2),'μm','big')+cell('出膠量',fm(q,3),'L/min')+cell('開度',fm(pct,0),'%',pBad?'bad':'');
+  warn('#w-coat',[ok(set)&&(set<0||set>1800)&&'設定頻率超出 0–1800',pBad&&`開度 ${fm(pct,0)}% 不在建議的 20%–90% 之間，考慮換 pump`]);
+  // 換條件（維持濕膜）
+  const v2=n('v2'),w2=n('w2'),cap2=parseFloat(S.in.pump2);
+  const q2=q*(w2/w)*(v2/v),st2=q2/cap2*1800,p2=st2/18,dq=q2-q;
+  const p2Bad=ok(p2)&&(p2<20||p2>90);
+  $('#r-tgt').innerHTML=cell('新流量',fm(q2,3),'L/min','big')+cell('新設定頻率',ok(st2)?fm(st2,0):'—','','big')+cell('流量變化',(dq>=0?'+':'')+fm(dq,3),'L/min')+cell('開度',fm(p2,0),'%',p2Bad?'bad':'');
+  warn('#w-tgt',[ok(p2)&&p2>100&&`${cap2} L pump 開到最大也不夠，請換大一點的 pump`,ok(p2)&&p2<=100&&p2Bad&&`開度 ${fm(p2,0)}% 不在建議的 20%–90% 之間，參考下面的對照表換 pump`]);
+  $('#t-pump').innerHTML=PUMPS.map(c=>{const st=q2/c*1800,p=st/18,good=p>=20&&p<=90;
+    const lab=!ok(st)?'—':p>100?'出膠不夠':p>90?'開度過高':p<20?'開度過低':'建議';
+    return `<tr class="${ok(st)?(good?'ok':'no'):''}"><td>${c} L${String(c)===S.in.pump2?'（選用）':''}</td><td>${ok(st)?fm(st,0):'—'}</td><td>${fm(p,0)}%</td><td class="st">${lab}</td></tr>`}).join('');
+  // 外添加
+  const am=n('am'),as=n('as')/100,ac=n('ac')/100,af=n('af')/100,ad=n('ad')/100;
+  const D=am*as,f=af+ad,m=D*ad/(ac*(1-f)),ns=(D+m*ac)/(am+m)*100;
+  $('#r-add').innerHTML=cell('要加的化學品',fm(m*1000,1),'g','big')+cell('加完後佔乾膜',fm(f*100,2),'%')+cell('加完後膠的固含量',fm(ns,2),'%');
+  warn('#w-add',[ok(f)&&f>=1&&'目標佔比不合理（≥ 100%）',ok(ns,as)&&Math.abs(ns-as*100)>=0.1&&`固含量從 ${fm(as*100,1)}% 變成 ${fm(ns,2)}%。要維持乾膜不變，pump 設定約 × ${fm(as*100/ns,3)}`]);
+  // 稀釋
+  const dm=n('dm'),ds=n('ds'),dt=n('dt'),sol=dm*(ds/dt-1);
+  $('#r-dil').innerHTML=cell('要加的溶劑',fm(sol,2),'kg','big')+cell('稀釋後總量',fm(dm+sol,2),'kg');
+  warn('#w-dil',[ok(ds,dt)&&dt>=ds&&'目標固含量要比目前低，否則不需要稀釋（要調高需要加膠或固體）']);
+  // 生產時間
+  const rm=n('rm'),rv=n('rv'),run=rm/rv;
+  const cnt=a=>+S.in.cc[a.id]||0,chosen=P().clean.filter(cnt);
+  const cmin=chosen.reduce((t,a)=>t+cnt(a)*(+a.m||0),0),blank=chosen.filter(a=>!(+a.m));
+  const tot=run+cmin,end=new Date(Date.now()+tot*60000),pad=x=>String(x).padStart(2,'0');
+  $('#r-time').innerHTML=cell('預計完成',ok(tot)?`${pad(end.getHours())}:${pad(end.getMinutes())}`:'—',ok(tot)?`${end.getMonth()+1}/${end.getDate()}`:'')+cell('總共',hm(tot),'小時')+cell('跑膜',hm(run),'小時')+cell('中間動作',hm(cmin),'小時');
+  $('#cl-chosen').innerHTML=chosen.map(a=>`<span>${esc(a.n)}${cnt(a)>1?' ×'+cnt(a):''}</span>`).join('')+(blank.length?`<div class="warn" style="width:100%">「${blank.map(a=>esc(a.n)).join('、')}」還沒填時間，先以 0 計算，請到設定頁補上</div>`:'');
+  const opn=new Set([...document.querySelectorAll('#cl-pick details[open]')].map(d=>d.dataset.c));
+  $('#cl-pick').innerHTML=CATS.map(c=>{const it=P().clean.filter(a=>a.c===c);if(!it.length)return'';const k=it.reduce((t,a)=>t+cnt(a),0);
+    return `<details class="grp" data-c="${c}" ${opn.has(c)?'open':''}><summary>${c}<small>${k?'已選 '+k:''}</small></summary>`+it.map(a=>{const x=cnt(a);
+    return `<div class="cl${x?' sel':''}"><span>${esc(a.n)}</span><em class="${+a.m?'':'no'}">${+a.m?hm(+a.m):'未填'}</em><button data-ck="${a.id}" data-d="-1" aria-label="減少">−</button><b>${x}</b><button data-ck="${a.id}" data-d="1" aria-label="增加">＋</button></div>`}).join('')+'</details>'}).join('')||'<p class="note">設定頁還沒有動作</p>';
+  // 塗液（1 kg ≈ 1 L，用流量）
+  const fl=parseFloat(S.in.pump3)*n('set3')/1800,gk=n('gk'),gx=n('gx')||0;
+  $('#flow3').value=ok(fl)?fm(fl,3):'—';
+  const tmin=(gk-gx)/fl,meters=tmin*rv,need=run*fl,left=gk-need;
+  $('#r-liq').innerHTML=cell('可跑米數',fm(Math.max(0,meters),0),'m')+cell('可跑時間',hm(Math.max(0,tmin)),'小時')+cell('跑完剩餘米數要用',fm(need,1),'kg')+cell('跑完後桶內剩',fm(left,1),'kg',ok(left)&&left<gx?'bad':'');
+  warn('#w-liq',[ok(gk)&&gk<=gx&&`桶內已低於攪拌下限 ${fm(gx,0)} kg，有攪拌不到的風險，請先補膠`,ok(gk,left,meters)&&gk>gx&&left<gx&&`跑完剩餘 ${fm(rm,0)} m 前會降到攪拌下限，大約 ${hm(tmin)} 小時（${fm(meters,0)} m）後要補膠，至少再補 ${fm(gx-left,1)} kg`]);
+}
+
+/* glue selects + settings lists */
+function renderLists(){
+  const p=P();
+  const opts='<option value="">— 手動輸入 —</option>'+p.glues.map((g,i)=>`<option value="${i}">${esc(g.n)}（${esc(g.s)}%）</option>`).join('');
+  $('#glue-add').innerHTML=opts;
+  $('#cl-edit').innerHTML=CATS.map(c=>{const it=p.clean.map((a,i)=>[a,i]).filter(([a])=>a.c===c);if(!it.length)return'';
+    return `<div class="ghd">${c}</div>`+it.map(([a,i])=>`<div class="arow"><input class="nm" value="${esc(a.n)}" data-l="clean" data-i="${i}" data-f="n" aria-label="動作名稱"><select data-l="clean" data-i="${i}" data-f="c" aria-label="分類">${CATS.map(x=>`<option${x===a.c?' selected':''}>${x}</option>`).join('')}</select><input type="number" inputmode="decimal" value="${esc(a.m)}" placeholder="分鐘" data-l="clean" data-i="${i}" data-f="m" aria-label="分鐘"><button data-rm="clean" data-i="${i}" aria-label="刪除">×</button></div>`).join('')}).join('');
+  $('#gl-edit').innerHTML=p.glues.map((g,i)=>`<div class="row c"><input value="${esc(g.n)}" data-l="glues" data-i="${i}" data-f="n" aria-label="名稱"><input type="number" inputmode="decimal" value="${esc(g.s)}" data-l="glues" data-i="${i}" data-f="s" aria-label="固含量"><button data-rm="glues" data-i="${i}" aria-label="刪除">×</button></div>`).join('');
+  $('#cl-sample').textContent=p.clean.length?'':'還沒有動作。可以自己新增，或到下方「從同事那裡匯入」載入專案檔。';
+  $('#proj').innerHTML=S.projects.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+  $('#proj').value=S.cur;$('#pj-name').value=p.name;
+  calc();
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.l)return;const it=P()[t.dataset.l][+t.dataset.i];it[t.dataset.f]=t.dataset.f==='n'?t.value:t.value;save();
+  if(t.dataset.f==='c'){renderLists();return}calc();if(t.dataset.l==='glues'){const a=$('#glue-add').value;$('#glue-add').innerHTML='<option value="">— 手動輸入 —</option>'+P().glues.map((g,i)=>`<option value="${i}">${esc(g.n)}（${esc(g.s)}%）</option>`).join('');$('#glue-add').value=a}});
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-rm]');if(r){P()[r.dataset.rm].splice(+r.dataset.i,1);save();renderLists();return}
+  const c=e.target.closest('[data-ck]');if(c){const k=c.dataset.ck;S.in.cc[k]=Math.max(0,(+S.in.cc[k]||0)+ +c.dataset.d);save();calc()}
+});
+$('#cl-add').onclick=()=>{P().clean.push({id:uid(),c:'其他',n:'新動作',m:60});save();renderLists()};
+$('#gl-add').onclick=()=>{P().glues.push({n:'新膠',s:30});save();renderLists()};
+$('#glue-add').onchange=e=>{const g=P().glues[e.target.value];if(g)setIn('as',g.s)};
+
+/* buttons */
+$('#to-tgt').onclick=()=>{S.in.pump2=S.in.pump;setIn('v2',S.in.v);setIn('w2',S.in.w);bindInputs();calc()};
+$('#from-coat').onclick=()=>{S.in.pump3=S.in.pump;setIn('rv',S.in.v);setIn('set3',S.in.set);bindInputs();calc()};
+
+/* projects */
+$('#proj').onchange=e=>{S.cur=+e.target.value;save();renderLists();defOpen=null;renderDefects()};
+$('#pj-name').oninput=e=>{P().name=e.target.value;save();$('#proj').options[S.cur].text=e.target.value};
+$('#pj-new').onclick=()=>{S.projects.push(newProj('新專案 '+(S.projects.length+1)));S.cur=S.projects.length-1;save();renderLists()};
+$('#pj-del').onclick=()=>{$('#del-n').textContent=P().name;$('#del-ask').style.display='block'};
+$('#del-no').onclick=()=>{$('#del-ask').style.display='none'};
+$('#del-yes').onclick=()=>{S.projects.splice(S.cur,1);if(!S.projects.length)S.projects.push(newProj('我的專案'));S.cur=0;save();$('#del-ask').style.display='none';renderLists()};
+const msg=t=>{$('#io-msg').textContent=t};
+async function exportObj(withPh){const p=P();
+  const defects=await Promise.all(p.defects.map(async d=>({n:d.n,pos:d.pos,look:d.look,sub:d.sub,causes:d.causes,fix:d.fix,acts:d.acts,photos:withPh?(await Promise.all(d.photos.map(async p=>({t:p.t,u:await phGet(p.id)})))).filter(p=>p.u):[]})));
+  return {app:'coatapp',ver:2,project:{name:p.name,clean:p.clean.map(({c,n,m})=>({c,n,m})),glues:p.glues.map(({n,s})=>({n,s})),defects}}}
+$('#sh').onclick=async()=>{msg('準備中…');const txt=JSON.stringify(await exportObj($('#ex-ph').checked));const fn=(P().name||'專案').replace(/[\\/:*?"<>|]/g,'')+'.json';
+  try{const f=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});msg('已開啟分享');return}}catch(e){if(e&&e.name==='AbortError'){msg('');return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();msg('已下載 '+fn+'。如果沒有出現，請改用「複製成文字」')}catch(e){msg('這裡不能分享檔案，請改用「複製成文字」')}};
+$('#cp').onclick=async()=>{const txt=JSON.stringify(await exportObj($('#ex-ph').checked));$('#io').value=txt;try{await navigator.clipboard.writeText(txt);msg('已複製，可以貼給同事')}catch(e){$('#io').select();msg('無法自動複製，文字已放在下面的框裡，請手動複製')}};
+let imMode='new';
+$('#im-mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;imMode=b.dataset.m;$$('#im-mode button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#im-hint').textContent=imMode==='new'?'匯入成一個新專案，你原本的專案完全不受影響。':`併進目前的「${P().name}」：同名的動作和膠保留你的；同名缺陷只會多加照片，原因和對策保留你的；其他的直接加進來。不會改掉或刪掉你原本的東西。`};
+async function importTxt(t){let d;try{d=JSON.parse(t)}catch(e){msg('內容格式不對，無法匯入');return}
+  const p=d&&d.app==='coatapp'&&d.project;if(!p||!Array.isArray(p.clean)){msg('這不是塗布現場計算的專案資料');return}
+  msg('匯入中…');
+  const clean=p.clean.map(c=>({id:uid(),c:CATS.includes(c.c)?c.c:'其他',n:String(c.n??''),m:c.m===''||c.m==null?'':(+c.m||0)}));
+  const glues=(p.glues||[]).map(g=>({n:String(g.n??''),s:+g.s||0}));
+  const raw=(p.defects||[]).map(x=>({x,ph:(x.photos||[]).map(q=>({u:typeof q==='string'?q:q&&q.u,t:q&&q.t&&(PT.includes(q.t)||q.t==='未分類')?q.t:'未分類'})).filter(q=>typeof q.u==='string'&&q.u.startsWith('data:image/'))}));
+  const mk=async(x,ph)=>{const out=[];for(const q of ph){const id=uid();await phPut(id,q.u);out.push({id,t:q.t})}
+    return normDef({id:uid(),n:String(x.n??''),pos:x.pos,look:x.look,sub:x.sub,causes:String(x.causes??''),fix:String(x.fix??''),acts:(x.acts||[]).map(String),photos:out})};
+  if(imMode==='merge'){const me=P();let na=0,ng=0,nd=0,np=0,skip=0;
+    for(const a of clean){if(me.clean.some(m=>m.n===a.n))skip++;else{me.clean.push(a);na++}}
+    for(const g of glues){if(me.glues.some(m=>m.n===g.n))skip++;else{me.glues.push(g);ng++}}
+    for(const {x,ph} of raw){const same=me.defects.find(m=>m.n===String(x.n??''));
+      if(!same){me.defects.push(await mk(x,ph));nd++;np+=ph.length;continue}
+      skip++;const have=new Set(await Promise.all(same.photos.map(q=>phGet(q.id))));
+      for(const q of ph){if(have.has(q.u))continue;const id=uid();await phPut(id,q.u);same.photos.push({id,t:q.t});np++}}
+    save();renderLists();defOpen=null;renderDefects();
+    msg(`已合併到「${me.name}」：新增 ${na} 個動作、${ng} 個膠、${nd} 個缺陷、${np} 張照片；${skip} 個同名項目保留你原本的內容`);return}
+  const defects=[];for(const {x,ph} of raw)defects.push(await mk(x,ph));
+  const base=String(p.name||'匯入專案'),name=S.projects.some(x=>x.name===base)?base+'（匯入）':base;
+  S.projects.push({id:uid(),name,clean,glues,defects});S.cur=S.projects.length-1;save();renderLists();defOpen=null;renderDefects();msg(`已匯入成新專案「${name}」`)}
+$('#im').onclick=()=>importTxt($('#io').value);
+$('#im-file').onchange=async e=>{const f=e.target.files[0];if(f)await importTxt(await f.text());e.target.value=''};
+
+/* photos (IndexedDB) */
+let dbp;const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('coatapp',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const phTx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('ph',mode),st=t.objectStore('ph'),q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const phPut=(id,u)=>phTx('readwrite',st=>st.put(u,id)).catch(()=>{});
+const phGet=id=>phTx('readonly',st=>st.get(id)).catch(()=>null);
+const phDel=id=>phTx('readwrite',st=>st.delete(id)).catch(()=>{});
+const shrink=f=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8))};img.onerror=()=>res(null);img.src=u});
+
+/* defects */
+const TPL=[
+ {n:'MD 條紋（連續直線）',pos:['局部','全幅寬'],look:['MD 向'],sub:['MD 向：連續','MD 向：無週期'],causes:'塗頭唇口有異物、乾膠或刮傷\n塗液有顆粒、凝膠，濾芯失效\n塗頭內殘留氣泡',fix:'看條紋位置是否固定：固定多為唇口異物，先擦拭唇口\n檢查濾芯壓差，必要時更換\n排泡後再觀察\n仍無改善再拆塗頭清潔'},
+ {n:'MD 週期性斷續紋',pos:['全幅寬'],look:['MD 向'],sub:['MD 向：不連續','MD 向：有週期'],causes:'pump 脈動\n背輥偏心或振動\n機速、張力波動',fix:'量週期間距：間距 = 機速 ÷ 頻率，換算後對照 pump 轉速和輥的轉速找來源\n確認 pump 狀態，必要時重置\n檢查背輥和驅動'},
+ {n:'TD 橫紋（貫穿全幅）',pos:['全幅寬'],look:['TD 向'],sub:['TD 向：貫穿'],causes:'pump 脈動或流量瞬間變化\n機速、張力瞬間波動\n塗頭與背輥間隙不穩\n接頭、停機再開造成',fix:'看是否規律出現，規律多為設備週期，對照 pump 和輥的轉速\n確認張力和機速紀錄\n確認 pump 狀態'},
+ {n:'TD 局部橫紋（不貫穿）',pos:['局部'],look:['TD 向'],sub:['TD 向：不貫穿'],causes:'塗頭局部 gap 不均\n唇口局部乾膠\n基材局部皺折或張力不均',fix:'量該位置的 gap\n檢查唇口對應位置\n確認基材平整度'},
+ {n:'點缺陷／顆粒',pos:['局部'],look:['點狀'],sub:['點狀：有異物'],causes:'塗液異物、凝膠\n環境落塵\n基材表面異物\n濾芯失效',fix:'用顯微鏡看缺陷中心確認異物種類\n檢查濾芯和環境潔淨度\n確認基材來料'},
+ {n:'縮孔（火山口狀）',pos:['局部','全幅寬'],look:['點狀'],sub:['點狀：無異物'],causes:'低表面張力污染（矽油、油脂）\n基材表面能低或有污染\n流平劑不足或相容性差',fix:'看是否集中在某一段，追污染來源\n測基材達因值\n檢查配膠器具和管路是否有油污'},
+ {n:'氣泡／針孔',pos:['局部','全幅寬'],look:['點狀'],sub:['點狀：無異物'],causes:'塗液沒有消泡完全\n管路接頭吸入空氣\n進膠後排泡不足\n烘箱前段溫度太高，溶劑沸騰',fix:'檢查接頭是否鬆動\n重新排泡\n確認烘箱前段溫度'},
+ {n:'兩側偏薄／厚邊',pos:['局部','O 側','M 側'],look:['其他'],sub:[],causes:'兩側 gap 不一致\nshim 端部設計或磨損\n黏度變化造成邊緣堆積\n剛開塗流場還沒穩定',fix:'比較首件和尾件，尾件正常多為開塗未穩\n量兩側 gap\n檢查 shim 片'},
+ {n:'霧度不均／白化',pos:['全幅寬','局部'],look:['其他'],sub:[],causes:'溶劑揮發太快，吸濕白化\n烘箱溫度、風量分佈不均\n塗液分散不良或粒子沉降\n膜厚不均',fix:'確認環境濕度和烘箱設定\n檢查塗液是否有攪拌、有無沉降\n量膜厚分佈'},
+ {n:'斷膜／漏塗',pos:['全幅寬'],look:['其他'],sub:[],causes:'流量不足或機速太快\ngap 太大\n供膠斷料\n基材靜電或表面污染',fix:'先確認供膠桶和 pump 是否正常出膠\n降機速或提高流量確認是否恢復\n量 gap'}];
+let fRng=new Set(),fSide=new Set(),fLook=new Set(),fSub=new Set(),defOpen=null,defEdit=false;
+const chips=(id,arr,set,lab=v=>v)=>{$(id).innerHTML=arr.map(v=>`<button data-v="${v}" class="${set.has(v)?'on':''}">${lab(v)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set.has(b.dataset.v)?set.delete(b.dataset.v):set.add(b.dataset.v);renderDefects()}};
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const tagsOf=d=>[...d.pos,...d.look.map(m=>{const x=d.sub.filter(v=>v.startsWith(m+'：')).map(v=>v.split('：')[1]);return x.length?`${m}（${x.join('、')}）`:m})];
+async function thumb(d){const p=d.photos[0];return p?await phGet(p.id):null}
+async function renderDefects(){
+  [...fSub].forEach(v=>{if(!fLook.has(v.split('：')[0]))fSub.delete(v)});
+  chips('#f-rng',RANGE,fRng);chips('#f-side',SIDE,fSide);chips('#f-look',LOOK,fLook);
+  const subs=[...fLook].flatMap(m=>(SUB[m]||[]).map(x=>m+'：'+x));
+  $('#f-sub').style.display=subs.length?'':'none';chips('#f-sub',subs,fSub,v=>v.replace('：',' '));
+  const p=P(),list=p.defects.filter(d=>(!fRng.size||d.pos.some(v=>fRng.has(v)))&&(!fSide.size||d.pos.some(v=>fSide.has(v)))&&(!fLook.size||d.look.some(v=>fLook.has(v)))&&[...fSub].every(v=>d.sub.includes(v)));
+  const th=await Promise.all(list.map(thumb));
+  $('#def-list').innerHTML=list.map((d,i)=>`<button class="di" data-d="${d.id}"><span class="th" ${th[i]?`style="background-image:url('${th[i]}')"`:''}>${th[i]?'':'沒有照片'}</span><span><b>${esc(d.n)}</b><small>${esc(tagsOf(d).join('・'))}</small></span></button>`).join('')||`<p class="note">${p.defects.length?'沒有符合篩選的缺陷':'這個專案還沒有缺陷資料。可以新增，或載入通用範本再改成現場的內容。'}</p>`;
+  $('#def-tpl').style.display=p.defects.length?'none':'';
+  renderDefView();
+}
+const phGroups=async(d,edit)=>{const urls=await Promise.all(d.photos.map(p=>phGet(p.id)));
+  const types=[...PT,...(d.photos.some(p=>!PT.includes(p.t))?['未分類']:[])];
+  return types.map(t=>{const it=d.photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>(PT.includes(t)?p.t===t:!PT.includes(p.t))&&u);
+    if(!edit&&!it.length)return'';
+    return `<div class="lbl">${t}${it.length?'（'+it.length+'）':''}</div>`+(it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}">${edit?`<button data-delph="${p.id}" aria-label="刪除照片">×</button>`:''}</figure>`).join('')}</div>`:'')+
+      (edit&&PT.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:15px;margin:2px 0 12px">＋ 加${t}照片<input type="file" data-pt="${t}" accept="image/*" multiple hidden></label>`:'')}).join('')};
+async function renderDefView(){
+  const v=$('#def-view'),d=P().defects.find(x=>x.id===defOpen);
+  if(!d){v.innerHTML='<h2>缺陷內容</h2><p class="sub">點一個缺陷來看內容</p>';v.style.display=innerWidth>=860?'':'none';return}
+  v.style.display='';
+  if(!defEdit){
+    const acts=(d.acts||[]).map(nm=>P().clean.find(a=>a.n===nm)).filter(Boolean);
+    v.innerHTML=`<h2>${esc(d.n)}</h2><div class="tags">${tagsOf(d).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+    ${await phGroups(d,false)}
+    <div class="lbl">可能原因（較常見的在前）</div><ol class="cs">${lines(d.causes).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
+    <div class="lbl">檢查順序／對策</div><ol class="fx">${lines(d.fix).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
+    ${acts.length?`<div class="lbl">相關動作</div>${acts.map(a=>`<div class="act"><span>${esc(a.n)}<small style="color:var(--soft)">　${+a.m?hm(+a.m)+' 小時':'未填'}</small></span><button class="btn" data-addact="${a.id}">加進排程</button></div>`).join('')}`:''}
+    <div class="btns"><button class="btn pri" id="dv-edit">編輯</button><button class="btn" id="dv-back">返回列表</button></div><p class="note" id="dv-msg"></p>`;
+  }else{
+    v.innerHTML=`<h2>編輯缺陷</h2>
+    <label>名稱<input id="de-n" value="${esc(d.n)}"></label>
+    <div class="lbl" style="margin-top:10px">範圍</div><div class="ck">${RANGE.map(x=>`<label><input type="checkbox" data-dp="${x}" ${d.pos.includes(x)?'checked':''}> ${x}</label>`).join('')}</div>
+    <div class="lbl">側別</div><div class="ck">${SIDE.map(x=>`<label><input type="checkbox" data-dp="${x}" ${d.pos.includes(x)?'checked':''}> ${x}</label>`).join('')}</div>
+    <div class="lbl">外觀</div>${LOOK.map(m=>`<div class="ck" style="margin:2px 0 6px"><label><input type="checkbox" data-dl="${m}" ${d.look.includes(m)?'checked':''}> <b>${m}</b></label>${(SUB[m]||[]).map(x=>`<label><input type="checkbox" data-ds="${m}：${x}" ${d.sub.includes(m+'：'+x)?'checked':''}> ${x}</label>`).join('')}</div>`).join('')}
+    <div style="margin-top:10px">${await phGroups(d,true)}</div>
+    <label>可能原因（一行一個，常見的放前面）<textarea class="t" id="de-c">${esc(d.causes)}</textarea></label>
+    <label style="margin-top:10px">檢查順序／對策（一行一步）<textarea class="t" id="de-f">${esc(d.fix)}</textarea></label>
+    <div class="lbl" style="margin-top:10px">相關動作（會顯示「加進排程」按鈕）</div>
+    <div class="ck">${P().clean.map(a=>`<label><input type="checkbox" data-da="${esc(a.n)}" ${(d.acts||[]).includes(a.n)?'checked':''}> ${esc(a.n)}</label>`).join('')||'<span class="note">設定頁還沒有動作</span>'}</div>
+    <div class="btns"><button class="btn pri" id="de-save">儲存</button><button class="btn" id="de-cancel">取消</button><button class="btn" id="de-del">刪除此缺陷</button></div>
+    <div id="de-ask" class="warn" style="display:none">確定刪除這個缺陷和它的照片？<div class="btns"><button class="btn pri" id="de-yes">刪除</button><button class="btn" id="de-no">取消</button></div></div>`;
+  }
+}
+const readForm=d=>{d.n=$('#de-n').value||'未命名缺陷';d.pos=$$('[data-dp]').filter(x=>x.checked).map(x=>x.dataset.dp);
+  d.sub=$$('[data-ds]').filter(x=>x.checked).map(x=>x.dataset.ds);
+  d.look=$$('[data-dl]').filter(x=>x.checked||d.sub.some(v=>v.startsWith(x.dataset.dl+'：'))).map(x=>x.dataset.dl);
+  d.causes=$('#de-c').value;d.fix=$('#de-f').value;d.acts=$$('[data-da]').filter(x=>x.checked).map(x=>x.dataset.da)};
+$('#def-list').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;defOpen=b.dataset.d;defEdit=false;renderDefView().then(()=>$('#def-view').scrollIntoView({behavior:'smooth',block:'start'}))};
+$('#def-new').onclick=()=>{const d={id:uid(),n:'新缺陷',pos:[],look:[],sub:[],causes:'',fix:'',acts:[],photos:[]};P().defects.unshift(d);save();defOpen=d.id;defEdit=true;renderDefects().then(()=>$('#def-view').scrollIntoView({behavior:'smooth',block:'start'}))};
+$('#def-tpl').onclick=()=>{P().defects.push(...TPL.map(t=>({...t,id:uid(),acts:[],photos:[]})));save();renderDefects()};
+$('#def-view').onclick=async e=>{const t=e.target,d=P().defects.find(x=>x.id===defOpen);if(!d)return;
+  if(t.id==='dv-edit'){defEdit=true;renderDefView()}
+  else if(t.id==='dv-back'){defOpen=null;renderDefView();$('#def-list-card').scrollIntoView({behavior:'smooth'})}
+  else if(t.dataset.addact){const id=t.dataset.addact;S.in.cc[id]=(+S.in.cc[id]||0)+1;save();calc();$('#dv-msg').textContent='已加進「生產預估」的中間動作'}
+  else if(t.id==='de-cancel'){defEdit=false;renderDefects()}
+  else if(t.id==='de-save'){readForm(d);save();defEdit=false;renderDefects()}
+  else if(t.dataset.delph){const sc=scrollY;readForm(d);await phDel(t.dataset.delph);d.photos=d.photos.filter(x=>x.id!==t.dataset.delph);save();await renderDefView();scrollTo(0,sc)}
+  else if(t.id==='de-del'){$('#de-ask').style.display='block'}
+  else if(t.id==='de-no'){$('#de-ask').style.display='none'}
+  else if(t.id==='de-yes'){for(const p of d.photos)await phDel(p.id);P().defects=P().defects.filter(x=>x!==d);save();defOpen=null;defEdit=false;renderDefects()}};
+$('#def-view').onchange=async e=>{const t=e.target;if(!t.dataset.pt)return;const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;
+  readForm(d);for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);d.photos.push({id,t:t.dataset.pt})}}save();await renderDefView();scrollTo(0,sc)};
+
+/* nav */
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));scrollTo(0,0)});
+
+bindInputs();renderLists();renderDefects();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
