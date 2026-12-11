@@ -263,7 +263,7 @@ textarea.t{font:inherit;font-size:16px;min-height:110px}
     <h2>異常查詢</h2><p class="sub">依大類、範圍、側別和外觀篩選，點進去看照片、可能原因和處置</p>
     <div class="lbl">大類</div><div class="fl" id="f-kind"></div>
     <div class="lbl">範圍</div><div class="fl" id="f-rng"></div><div class="lbl">側別</div><div class="fl" id="f-side"></div>
-    <div class="lbl">外觀</div><div class="fl" id="f-look"></div><div class="fl" id="f-sub" style="display:none"></div>
+    <div id="f-lookblk"><div class="lbl">外觀</div><div class="fl" id="f-look"></div><div class="fl" id="f-sub" style="display:none"></div></div>
     <div class="dl" id="def-list"></div>
     <div class="btns"><button class="btn" id="def-new">＋ 新增異常</button><button class="btn" id="def-tpl">載入通用範本</button></div>
   </div>
@@ -535,6 +535,7 @@ const tagsOf=d=>d.kind!=='外觀缺陷'?[d.kind,...(d.kind==='數值異常'&&d.n
 async function thumb(d){const p=d.photos[0];return p?await phGet(p.id):null}
 async function renderDefects(){
   [...fSub].forEach(v=>{if(!fLook.has(v.split('：')[0]))fSub.delete(v)});
+  const noLook=fKind.size>0&&!fKind.has('外觀缺陷');if(noLook){fLook.clear();fSub.clear()}$('#f-lookblk').style.display=noLook?'none':'';
   chips('#f-kind',KINDS,fKind);chips('#f-rng',RANGE,fRng);chips('#f-side',SIDE,fSide);chips('#f-look',LOOK,fLook);
   const subs=[...fLook].flatMap(m=>(SUB[m]||[]).map(x=>m+'：'+x));
   $('#f-sub').style.display=subs.length?'':'none';chips('#f-sub',subs,fSub,v=>v.replace('：',' '));
@@ -771,7 +772,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v16';$('#ver').textContent=APPVER;
+const APPVER='v17';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
