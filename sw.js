@@ -1,6 +1,6 @@
 // 塗布現場計算：離線快取。改版時 VERSION 要跟 index.html 的 APPVER 一起改。
-const VERSION = 'coatapp-v21';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './lib/html2canvas.min.js', './lib/jspdf.umd.min.js'];
+const VERSION = 'coatapp-v22';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './lib/html2canvas.min.js', './lib/jspdf.umd.min.js', './lib/pptxgen.bundle.js'];
 self.addEventListener('install', e => {
   // cache:'reload' 直接向 GitHub 抓，不用瀏覽器暫存，避免拿到舊檔
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

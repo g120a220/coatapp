@@ -322,7 +322,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
   </div>
 </section>
 </main>
-<div id="rep-out"><div class="bar"><button id="ro-back">← 返回</button><button class="pri" id="ro-pdf">分享 PDF</button><button id="ro-img">分享圖片</button><button id="ro-copy">複製文字摘要</button><button id="ro-db">本次照片存進資料庫</button><button id="ro-edit">修改</button><button id="ro-del">刪除</button></div><div class="doc" id="ro-doc"></div><p id="ro-msg" style="text-align:center;color:#555"></p></div>
+<div id="rep-out"><div class="bar"><button id="ro-back">← 返回</button><button class="pri" id="ro-pdf">分享 PDF</button><button id="ro-img">分享圖片</button><button id="ro-ppt">PowerPoint</button><button id="ro-copy">複製文字摘要</button><button id="ro-db">本次照片存進資料庫</button><button id="ro-edit">修改</button><button id="ro-del">刪除</button></div><div class="doc" id="ro-doc"></div><p id="ro-msg" style="text-align:center;color:#555"></p></div>
 
 
 <style>
@@ -822,11 +822,60 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
   const r=S.reports.find(x=>x.id===roOpen);S.reports=S.reports.filter(x=>x.id!==roOpen);
   if(r){const keep=new Set(D().items.flatMap(it=>it.photos.map(p=>p.id)));allPh(r).forEach(p=>{if(!keep.has(p.id))phDel(p.id)})}if(D().id===roOpen)D().id=null;save();$('#rep-out').style.display='none';renderRep()};
 
+/* 匯出 PowerPoint（可在電腦上編輯） */
+const imgSize=u=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([4,3]);im.src=u});
+async function makePpt(r){await loadJs('lib/pptxgen.bundle.js');const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';
+  const F='Microsoft JhengHei',INK='111111',SOFT='555555',RED='E8251A',HD='F0F2F4',J=r.mode==='joint'&&r.items.length>1,multi=r.items.length>1;
+  const T=(o)=>({fontFace:F,fontSize:12,color:INK,...o});
+  const th=t=>({text:t,options:{bold:true,fill:{color:HD}}}),td=(t,o={})=>({text:String(t??'—')||'—',options:o});
+  const tblOpt=(x,y,w,colW)=>({x,y,w,colW,fontFace:F,fontSize:12,color:INK,border:{type:'solid',pt:0.75,color:'BFC5CB'},valign:'middle',margin:0.06,autoPage:true,autoPageRepeatHeader:true,newSlideStartY:0.6});
+  const title=(s,t,sub)=>{s.addShape(pptx.ShapeType.rect,{x:0.5,y:0.38,w:0.07,h:0.42,fill:{color:RED},line:{color:RED}});s.addText([{text:t,options:{bold:true,fontSize:22}},...(sub?[{text:'　'+sub,options:{fontSize:12,color:SOFT}}]:[])],T({x:0.68,y:0.3,w:12,h:0.6}))};
+  const tot=(J?r.steps:r.items.flatMap(x=>x.steps)).reduce((a,st)=>a+stepMin(st),0);
+  // 1. 總覽
+  let s=pptx.addSlide();title(s,'塗布異常報告',r.t.replace('T',' '));
+  s.addTable([[th('日期'),td(r.t.replace('T',' ')),th('線別'),td(r.line+' line'),th('卷號'),td(r.roll)],
+    [th('專案'),td(r.proj),th('結果'),td(r.res,{bold:true}),th('報廢'),td(r.scrap?r.scrap+' m':'—')],
+    [th('總耗時'),td(tot?hm(tot)+' 小時':'—'),th('處置方式'),td(multi?(J?'一起處理':'各自處理'):'—'),th('異常數'),td(r.items.length)],
+    ...(r.note?[[th('備註'),{text:r.note,options:{colspan:5}}]]:[])],tblOpt(0.5,1.1,12.33,[1.1,3,1.1,2.6,1.1,3.43]));
+  s.addTable([[th('#'),th('異常'),th('大類'),th('範圍'),th('側別'),th('現象')],...r.items.map((it,i)=>[td(i+1),td(it.def,{bold:true}),td(it.kind),td(it.rng.join('、')),td(it.rng[0]==='全幅寬'?'全部（O／C／M）':it.side.join('、')),td(it.desc)])],
+    tblOpt(0.5,3.0,12.33,[0.5,3.2,1.4,1.2,2,4.03]));
+  const stepRows=(steps,evf,head)=>[[th('#'),th('處置'),...head.map(th),th('耗時')],...steps.map((st,k)=>[td(k+1),td(st.items.map(x=>x.n).join(' ＋ ')+(st.items.length>1?`\n（同時改了 ${st.items.length} 個變因）`:'')+(st.note?'\n'+st.note:'')),...evf(st).map(v=>td(v,{bold:true})),td(stepMin(st)?hm(stepMin(st))+' 小時':'—')])];
+  for(let i=0;i<r.items.length;i++){const it=r.items[i],nm=(multi?`異常 ${i+1}：`:'')+it.def;
+    // 2. 異常內容＋步驟
+    s=pptx.addSlide();title(s,nm,it.kind);let y=1.05;
+    const pts=[['起始',it.num.v0],...(J?r.steps.map((st,k)=>['第 '+(k+1)+' 步',(st.val||{})[i]]):it.steps.map((st,k)=>['第 '+(k+1)+' 步',st.val]))].filter(p=>isFinite(parseFloat(p[1])));
+    if(it.kind==='數值異常'&&pts.length){const n=it.num,lim=[['規格下限',n.lo],['規格上限',n.hi]].filter(x=>isFinite(parseFloat(x[1])));
+      s.addTable([[th(n.item||'量測值'),...pts.map(p=>th(p[0]))],[td(specTxt(n)||'—',{color:SOFT}),...pts.map(p=>td(p[1],inSpec(p[1],n)===false?{color:RED,bold:true}:{}))]],tblOpt(0.5,y,12.33));y+=0.85;
+      if(pts.length>=2){s.addChart(pptx.ChartType.line,[{name:n.item||'量測值',labels:pts.map(p=>p[0]),values:pts.map(p=>+p[1])},...lim.map(([a,v])=>({name:a,labels:pts.map(p=>p[0]),values:pts.map(()=>+v)}))],
+        {x:0.5,y,w:6.2,h:2.6,chartColors:[INK,RED,RED],lineSize:2,lineDataSymbol:'circle',showLegend:true,legendPos:'b',legendFontFace:F,catAxisLabelFontFace:F,valAxisLabelFontFace:F,showValue:false,valAxisLabelFormatCode:'0.0#'});
+        if(!J&&it.steps.length){s.addTable(stepRows(it.steps,st=>[st.ev||'—'],['評價']),tblOpt(6.9,y,5.93,[0.4,3.43,1.05,1.05]));}
+        y+=2.8}
+      else if(!J&&it.steps.length){s.addTable(stepRows(it.steps,st=>[st.ev||'—'],['評價']),tblOpt(0.5,y,12.33,[0.5,8.83,1.5,1.5]))}}
+    else{const tags=(()=>{const dd=P().defects.find(x=>x.n===it.def);return dd&&dd.kind==='外觀缺陷'?tagsOf(dd).filter(t=>!POS.includes(t)).join('・'):''})();
+      s.addTable([[th('範圍'),td(it.rng.join('、')),th('側別'),td(it.rng[0]==='全幅寬'?'全部（O／C／M）':it.side.join('、'))],...(tags?[[th('外觀'),{text:tags,options:{colspan:3}}]]:[]),...(it.desc?[[th('現象'),{text:it.desc,options:{colspan:3}}]]:[])],tblOpt(0.5,y,12.33,[1.1,5,1.1,5.13]));y+=0.45*(1+(tags?1:0)+(it.desc?1:0))+0.35;
+      if(!J&&it.steps.length){s.addText('處置步驟',T({x:0.5,y,w:4,h:0.35,bold:true,fontSize:14}));y+=0.4;s.addTable(stepRows(it.steps,st=>[st.ev||'—'],['評價']),tblOpt(0.5,y,12.33,[0.5,8.83,1.5,1.5]))}}
+    // 3. 照片（可編輯說明）：資訊頁下方有空間就先放一排，其餘每頁 6 張
+    const ph=[...it.photos.map(p=>({...p,role:''})),...(it.ref||[]).map(p=>({...p,role:'參考：'}))];
+    const onInfo=it.kind!=='數值異常'&&(J||!it.steps.length)?Math.min(3,ph.length):0,y0=y+0.1;
+    const groups=[];if(onInfo)groups.push({sl:s,list:ph.slice(0,onInfo),y:y0});for(let k=onInfo;k<ph.length;k+=6)groups.push({list:ph.slice(k,k+6),y:1.05});
+    for(const g of groups){if(!g.sl){s=pptx.addSlide();title(s,nm+'　照片',groups.length>1?`${groups.indexOf(g)+1}/${groups.length}`:'');g.sl=s}s=g.sl;
+      const page=g.list;for(let j=0;j<page.length;j++){const p=page[j],u=await phGet(p.id);if(!u)continue;const [iw,ih]=await imgSize(u);
+        const cx=0.5+(j%3)*4.18,cy=g.y+Math.floor(j/3)*3.15,bw=3.98,bh=2.45,sc=Math.min(bw/iw,bh/ih),w=iw*sc,h=ih*sc;
+        s.addShape(pptx.ShapeType.rect,{x:cx,y:cy,w:bw,h:bh,fill:{color:'F4F5F6'},line:{color:'CCCCCC',width:0.75}});
+        s.addImage({data:u,x:cx+(bw-w)/2,y:cy+(bh-h)/2,w,h});
+        s.addText([{text:p.role+(PT_ALL.includes(p.t)?p.t:'照片'),options:{color:SOFT,fontSize:11}},...(p.cap?[{text:'\n'+p.cap,options:{bold:true,fontSize:12}}]:[])],T({x:cx,y:cy+bh+0.02,w:bw,h:0.6,align:'center',valign:'top'}))}}}
+  if(J){s=pptx.addSlide();title(s,'處置步驟','一起處理');
+    s.addTable(stepRows(r.steps,st=>r.items.map((x,i)=>{const ev=(st.ev||{})[i]||'—',v=(st.val||{})[i];return ev+(x.kind==='數值異常'&&v!=null&&v!==''?`\n${x.num.item} ${v}`:'')}),r.items.map((x,i)=>`異常 ${i+1}`)),
+      tblOpt(0.5,1.05,12.33,[0.5,12.33-0.5-1.3-1.4*r.items.length,...r.items.map(()=>1.4),1.3]))}
+  return pptx.write({outputType:'blob'})}
+$('#ro-ppt').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;rmsg('產生 PowerPoint 中…');
+  try{const b=await makePpt(r);await shareBlob(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),repName('pptx'))}catch(e){rmsg('產生 PowerPoint 失敗：'+e.message)}};
+
 /* nav */
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v21';$('#ver').textContent=APPVER;
+const APPVER='v22';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
