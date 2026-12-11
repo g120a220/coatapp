@@ -171,6 +171,10 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 <!-- ===== 異常報告 ===== -->
 <style>
 .rq{color:var(--red);font-weight:700}
+.rf{margin-bottom:12px}.rf input{-webkit-appearance:none;appearance:none;height:48px;min-height:48px;text-align:left;font-size:17px}
+.rf input::-webkit-date-and-time-value{text-align:left}
+.rf .pick button{flex:1;height:48px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 12px}.addrow input{font-size:16px;min-height:44px}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .pick button{font:inherit;font-size:15px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#151a1e);color:var(--ink);cursor:pointer}
 .pick button.on{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
@@ -192,18 +196,21 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 <section class="page" id="pg-rep">
   <div class="card">
     <h2>異常報告</h2><p class="sub">現場填一下，馬上產生報告。<span class="rq">*</span> 是必填</p>
-    <div class="f">
-      <label>日期時間<input type="datetime-local" id="r-t"></label>
+    <div class="f rf">
+      <label>日期<input type="date" id="r-d"></label>
+      <label>時間<input type="time" id="r-h"></label>
       <label>卷號<input type="text" id="r-roll" placeholder="例如 08"></label>
+      <label>線別<div class="pick" id="r-line" style="margin:0"></div></label>
     </div>
-    <div class="lbl" style="margin-top:10px">線別</div><div class="pick" id="r-line"></div>
     <div class="lbl">缺陷類型 <span class="rq">*</span></div>
     <select class="in" id="r-def"></select>
     <div class="lbl" style="margin-top:10px">範圍</div><div class="pick" id="r-rng"></div>
     <div class="lbl">側別</div><div class="pick" id="r-side"></div>
     <div class="lbl">照片 <span class="rq">*</span>（至少一張）</div>
     <div id="r-ph"></div>
-    <div class="lbl">處置（點選做了哪些，相關動作在最上面）</div><div id="r-act" style="margin:4px 0 12px"></div>
+    <div class="lbl">處置手段（點選做了哪些，來自缺陷頁的對策）</div><div class="pick" id="r-fix"></div>
+    <div class="addrow"><input type="text" id="r-fixin" placeholder="其他處置，例如：降機速到 15"><button class="btn" id="r-fixadd">加入</button></div>
+    <div class="lbl">耗時動作（有估計時間的，會算總耗時）</div><div id="r-act" style="margin:4px 0 12px"></div>
     <div class="lbl">結果</div><div class="pick" id="r-res"></div>
     <div class="f">
       <label>報廢米數（可不填）<input type="number" inputmode="decimal" id="r-scrap"></label>
@@ -304,7 +311,7 @@ nav button{font:inherit;font-size:13px;padding:0 2px;color:#9aa6b0;background:no
 nav button.on{color:var(--wink);background:#252b31;font-weight:700}
 </style>
 <nav>
-  <button data-p="coat" class="on">塗布條件</button><button data-p="mix">配膠</button><button data-p="prod">生產預估</button><button data-p="rep">報告</button><button data-p="def">缺陷</button><button data-p="set">設定</button>
+  <button data-p="coat" class="on">塗布條件</button><button data-p="mix">配膠</button><button data-p="prod">生產預估</button><button data-p="def">缺陷</button><button data-p="rep">報告</button><button data-p="set">設定</button>
 </nav>
 
 <script>
@@ -522,7 +529,7 @@ async function renderDefView(){
     v.innerHTML=`<h2>${esc(d.n)}</h2><div class="tags">${tagsOf(d).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
     ${await phGroups(d,false)}
     <div class="lbl">可能原因（較常見的在前）</div><ol class="cs">${lines(d.causes).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
-    <div class="lbl">檢查順序／對策</div><ol class="fx">${lines(d.fix).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
+    <div class="lbl">處置手段／檢查順序</div><ol class="fx">${lines(d.fix).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>尚未填寫</li>'}</ol>
     ${acts.length?`<div class="lbl">相關動作</div>${acts.map(a=>`<div class="act"><span>${esc(a.n)}<small style="color:var(--soft)">　${+a.m?hm(+a.m)+' 小時':'未填'}</small></span><button class="btn" data-addact="${a.id}">加進排程</button></div>`).join('')}`:''}
     <div class="btns"><button class="btn pri" id="dv-edit">編輯</button><button class="btn" id="dv-back">返回列表</button></div><p class="note" id="dv-msg"></p>`;
   }else{
@@ -533,8 +540,8 @@ async function renderDefView(){
     <div class="lbl">外觀</div>${LOOK.map(m=>`<div class="ck" style="margin:2px 0 6px"><label><input type="checkbox" data-dl="${m}" ${d.look.includes(m)?'checked':''}> <b>${m}</b></label>${(SUB[m]||[]).map(x=>`<label><input type="checkbox" data-ds="${m}：${x}" ${d.sub.includes(m+'：'+x)?'checked':''}> ${x}</label>`).join('')}</div>`).join('')}
     <div style="margin-top:10px">${await phGroups(d,true)}</div>
     <label>可能原因（一行一個，常見的放前面）<textarea class="t" id="de-c">${esc(d.causes)}</textarea></label>
-    <label style="margin-top:10px">檢查順序／對策（一行一步）<textarea class="t" id="de-f">${esc(d.fix)}</textarea></label>
-    <div class="lbl" style="margin-top:10px">相關動作（會顯示「加進排程」按鈕）</div>
+    <label style="margin-top:10px">處置手段／檢查順序（一行一個，報告會列出來直接點選）<textarea class="t" id="de-f">${esc(d.fix)}</textarea></label>
+    <div class="lbl" style="margin-top:10px">相關的耗時動作（有估計時間的才放，報告和排程會用到）</div>
     <div class="ck">${P().clean.map(a=>`<label><input type="checkbox" data-da="${esc(a.n)}" ${(d.acts||[]).includes(a.n)?'checked':''}> ${esc(a.n)}</label>`).join('')||'<span class="note">設定頁還沒有動作</span>'}</div>
     <div class="btns"><button class="btn pri" id="de-save">儲存</button><button class="btn" id="de-cancel">取消</button><button class="btn" id="de-del">刪除此缺陷</button></div>
     <div id="de-ask" class="warn" style="display:none">確定刪除這個缺陷和它的照片？<div class="btns"><button class="btn pri" id="de-yes">刪除</button><button class="btn" id="de-no">取消</button></div></div>`;
@@ -564,16 +571,16 @@ $('#def-view').onchange=async e=>{const t=e.target;if(!t.dataset.pt)return;const
 const RES=['已恢復','觀察中','未恢復'];
 const nowLocal=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
 S.reports=S.reports||[];
-const blankDraft=()=>({id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',def:'',rng:[],side:[],photos:[],acts:[],res:'',scrap:'',note:''});
-S.draft=S.draft||blankDraft();
+const blankDraft=()=>({id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',def:'',rng:[],side:[],photos:[],fix:[],acts:[],res:'',scrap:'',note:''});
+S.draft=S.draft||blankDraft();S.draft.fix=S.draft.fix||[];S.reports.forEach(r=>{r.fix=r.fix||[]});
 let roOpen=null;
 const D=()=>S.draft;
 const tog=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
 function pickRow(id,opts,isOn,onTap,lab=v=>v){const el=$(id);el.innerHTML=opts.map((v,i)=>`<button data-i="${i}" class="${isOn(v)?'on':''}">${lab(v)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;onTap(opts[+b.dataset.i]);save();renderRep()}}
 async function renderRep(){
   const d=D();if(!d.t){d.t=nowLocal();save()}
-  $('#r-t').value=d.t;$('#r-roll').value=d.roll;$('#r-scrap').value=d.scrap;$('#r-note').value=d.note;
-  pickRow('#r-line',['A','B'],v=>d.line===v,v=>{d.line=v},v=>v+' line');
+  $('#r-d').value=d.t.slice(0,10);$('#r-h').value=d.t.slice(11,16);$('#r-roll').value=d.roll;$('#r-scrap').value=d.scrap;$('#r-note').value=d.note;
+  pickRow('#r-line',['A','B'],v=>d.line===v,v=>{d.line=v},v=>v);
   const defs=P().defects;
   $('#r-def').innerHTML='<option value="">— 選擇缺陷 —</option>'+defs.map(x=>`<option value="${esc(x.n)}" ${x.n===d.def?'selected':''}>${esc(x.n)}</option>`).join('')+(d.def&&!defs.some(x=>x.n===d.def)?`<option selected>${esc(d.def)}</option>`:'');
   pickRow('#r-rng',RANGE,v=>d.rng.includes(v),v=>{d.rng=tog(d.rng,v)});
@@ -582,6 +589,9 @@ async function renderRep(){
   $('#r-ph').innerHTML=PT.map(t=>{const it=d.photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>p.t===t&&u);
     return `<div style="font-size:14px;margin:6px 0 2px">${t}${it.length?'（'+it.length+'）':''}</div>${it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}"><button data-rdel="${p.id}" aria-label="刪除照片">×</button></figure>`).join('')}</div>`:''}<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:15px;margin:2px 0 8px">＋ 拍照／選照片<input type="file" data-rpt="${t}" accept="image/*" multiple hidden></label>`}).join('');
   const dd=defs.find(x=>x.n===d.def),rel=(dd&&dd.acts)||[];
+  const fx=[...lines(dd&&dd.fix),...d.fix.filter(v=>!lines(dd&&dd.fix).includes(v))];
+  $('#r-fix').innerHTML=fx.map((v,i)=>`<button data-fx="${i}" class="${d.fix.includes(v)?'on':''}">${esc(v)}</button>`).join('')||'<span class="note">先選缺陷，這裡會列出缺陷頁填的對策；也可以在下面自己加</span>';
+  $('#r-fix').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;d.fix=tog(d.fix,fx[+b.dataset.fx]);save();renderRep()};
   const all=P().clean,top=all.filter(a=>rel.includes(a.n)||d.acts.includes(a.n));
   const chip=a=>`<button data-an="${esc(a.n)}" class="${d.acts.includes(a.n)?'on':''}">${esc(a.n)}<small>${+a.m?hm(+a.m):''}</small></button>`;
   const opn=new Set($$('#r-act details[open]').map(x=>x.dataset.c));
@@ -593,7 +603,9 @@ async function renderRep(){
   $('#r-list').innerHTML=S.reports.slice().reverse().map(r=>`<button data-rid="${r.id}"><b>${esc(r.t.replace('T',' '))}　${esc(r.line)} line${r.roll?'　卷 '+esc(r.roll):''}</b><small>${esc(r.def)}${r.res?'・'+esc(r.res):''}・照片 ${r.photos.length} 張</small></button>`).join('')||'<p class="note">還沒有報告</p>';
 }
 const bindTxt=(id,k)=>{$(id).oninput=e=>{D()[k]=e.target.value;save()}};
-bindTxt('#r-t','t');bindTxt('#r-roll','roll');bindTxt('#r-scrap','scrap');bindTxt('#r-note','note');
+const setT=()=>{D().t=($('#r-d').value||nowLocal().slice(0,10))+'T'+($('#r-h').value||'00:00');save()};$('#r-d').oninput=setT;$('#r-h').oninput=setT;bindTxt('#r-roll','roll');bindTxt('#r-scrap','scrap');bindTxt('#r-note','note');
+$('#r-fixadd').onclick=()=>{const v=$('#r-fixin').value.trim();if(!v)return;if(!D().fix.includes(v))D().fix.push(v);$('#r-fixin').value='';save();renderRep()};
+$('#r-fixin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#r-fixadd').click()}};
 $('#r-def').onchange=e=>{const d=D();d.def=e.target.value;const x=P().defects.find(v=>v.n===d.def);
   if(x){if(!d.rng.length)d.rng=x.pos.filter(v=>RANGE.includes(v));if(!d.side.length)d.side=x.pos.filter(v=>SIDE.includes(v))}save();renderRep()};
 $('#r-ph').onchange=async e=>{const t=e.target.dataset.rpt;if(!t)return;for(const f of e.target.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);D().photos.push({id,t})}}save();renderRep()};
@@ -601,7 +613,7 @@ $('#r-ph').onclick=async e=>{const id=e.target.dataset.rdel;if(!id)return;if(!S.
 $('#r-clear').onclick=async()=>{const d=D();for(const p of d.photos)if(!S.reports.some(r=>r.photos.some(q=>q.id===p.id)))await phDel(p.id);S.draft=blankDraft();save();$('#r-warn').innerHTML='';renderRep()};
 $('#r-go').onclick=()=>{const d=D(),miss=[!d.def&&'缺陷類型',!d.photos.length&&'至少一張照片'].filter(Boolean);
   if(miss.length){warn('#r-warn',[`還沒填：${miss.join('、')}`]);return}$('#r-warn').innerHTML='';
-  const r={...d,photos:[...d.photos],acts:[...d.acts],rng:[...d.rng],side:[...d.side],proj:P().name};
+  const r={...d,photos:[...d.photos],fix:[...d.fix],acts:[...d.acts],rng:[...d.rng],side:[...d.side],proj:P().name};
   r.actMin=r.acts.map(n=>{const a=P().clean.find(x=>x.n===n);return a?(+a.m||0):0});
   if(r.id){const i=S.reports.findIndex(x=>x.id===r.id);if(i>=0)S.reports[i]=r;else S.reports.push(r)}else{r.id=uid();S.reports.push(r)}
   S.draft=blankDraft();S.draft.line=r.line;save();renderRep();openReport(r.id)};
@@ -616,14 +628,14 @@ async function openReport(id){const r=S.reports.find(x=>x.id===id);if(!r)return;
   <tr><th>缺陷</th><td colspan="3"><b>${esc(r.def)}</b>${tags.length?'<br>'+esc(tags.join('・')):''}</td></tr>
   <tr><th>範圍</th><td>${esc(r.rng.join('、'))||'—'}</td><th>側別</th><td>${esc(r.side.join('、'))||'—'}</td></tr></table>
   <h3>照片</h3>${PT.map(t=>{const it=r.photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>p.t===t&&u);return it.length?`<div style="font-weight:700;margin:8px 0 4px">${t}</div><div class="pg">${it.map(([p,u],k)=>`<figure><img src="${u}" alt="${t}"><figcaption>${t} ${k+1}</figcaption></figure>`).join('')}</div>`:''}).join('')}
-  <h3>處置</h3>${r.acts.length?`<table>${rows}<tr><th>合計</th><td>${hm(tot)} 小時</td></tr></table>`:'<p>—</p>'}
+  <h3>處置</h3>${(r.fix||[]).length?`<ol style="margin:0 0 8px;padding-left:22px">${r.fix.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`:''}${r.acts.length?`<div style="font-weight:700;margin:8px 0 4px">耗時動作</div><table>${rows}<tr><th>合計</th><td>${hm(tot)} 小時</td></tr></table>`:''}${!(r.fix||[]).length&&!r.acts.length?'<p>—</p>':''}
   <h3>結果</h3><table><tr><th>狀態</th><td>${esc(r.res)||'—'}</td><th>報廢</th><td>${r.scrap?esc(r.scrap)+' m':'—'}</td></tr>${r.note?`<tr><th>備註</th><td colspan="3">${esc(r.note)}</td></tr>`:''}</table>`;
   $('#ro-msg').textContent='';$('#ro-del').dataset.c='';$('#ro-del').textContent='刪除';$('#rep-out').style.display='block';$('#rep-out').scrollTop=0}
-const summary=r=>{const tot=r.actMin.reduce((a,b)=>a+b,0);return [`【塗布異常報告】${r.t.replace('T',' ')}`,`${r.line} line${r.roll?'　卷號 '+r.roll:''}`,`缺陷：${r.def}${r.rng.length||r.side.length?'（'+[...r.rng,...r.side].join('、')+'）':''}`,r.acts.length?`處置：${r.acts.join('、')}（約 ${hm(tot)} 小時）`:'',r.res?`結果：${r.res}${r.scrap?'，報廢 '+r.scrap+' m':''}`:(r.scrap?`報廢 ${r.scrap} m`:''),r.note?`備註：${r.note}`:''].filter(Boolean).join('\n')};
+const summary=r=>{const tot=r.actMin.reduce((a,b)=>a+b,0);return [`【塗布異常報告】${r.t.replace('T',' ')}`,`${r.line} line${r.roll?'　卷號 '+r.roll:''}`,`缺陷：${r.def}${r.rng.length||r.side.length?'（'+[...r.rng,...r.side].join('、')+'）':''}`,(r.fix||[]).length?`處置：${r.fix.join('、')}`:'',r.acts.length?`耗時動作：${r.acts.join('、')}（約 ${hm(tot)} 小時）`:'',r.res?`結果：${r.res}${r.scrap?'，報廢 '+r.scrap+' m':''}`:(r.scrap?`報廢 ${r.scrap} m`:''),r.note?`備註：${r.note}`:''].filter(Boolean).join('\n')};
 $('#ro-back').onclick=()=>{$('#rep-out').style.display='none';roOpen=null};
 $('#ro-print').onclick=()=>{try{window.print()}catch(e){$('#ro-msg').textContent='這裡不能列印，請在安裝好的 App 裡使用'}};
 $('#ro-copy').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;try{await navigator.clipboard.writeText(summary(r));$('#ro-msg').textContent='已複製，可以貼到 LINE'}catch(e){$('#ro-msg').textContent='無法自動複製'}};
-$('#ro-edit').onclick=()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;S.draft={...r,photos:[...r.photos],acts:[...r.acts],rng:[...r.rng],side:[...r.side]};save();$('#rep-out').style.display='none';$$('nav button').find(b=>b.dataset.p==='rep').click()};
+$('#ro-edit').onclick=()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;S.draft={...r,photos:[...r.photos],fix:[...(r.fix||[])],acts:[...r.acts],rng:[...r.rng],side:[...r.side]};save();$('#rep-out').style.display='none';$$('nav button').find(b=>b.dataset.p==='rep').click()};
 $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='再按一次確認刪除';return}
   const r=S.reports.find(x=>x.id===roOpen);S.reports=S.reports.filter(x=>x.id!==roOpen);
   if(r)r.photos.forEach(p=>{if(!D().photos.some(q=>q.id===p.id))phDel(p.id)});if(D().id===roOpen)D().id=null;save();$('#rep-out').style.display='none';renderRep()};
