@@ -322,7 +322,7 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
   </div>
 </section>
 </main>
-<div id="rep-out"><div class="bar"><button id="ro-back">← 返回</button><button class="pri" id="ro-print">存成 PDF／列印</button><button id="ro-copy">複製文字摘要</button><button id="ro-db">本次照片存進資料庫</button><button id="ro-edit">修改</button><button id="ro-del">刪除</button></div><div class="doc" id="ro-doc"></div><p id="ro-msg" style="text-align:center;color:#555"></p></div>
+<div id="rep-out"><div class="bar"><button id="ro-back">← 返回</button><button class="pri" id="ro-pdf">分享 PDF</button><button id="ro-img">分享圖片</button><button id="ro-copy">複製文字摘要</button><button id="ro-db">本次照片存進資料庫</button><button id="ro-edit">修改</button><button id="ro-del">刪除</button></div><div class="doc" id="ro-doc"></div><p id="ro-msg" style="text-align:center;color:#555"></p></div>
 
 
 <style>
@@ -750,7 +750,22 @@ $('#ro-db').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)ret
   for(const p of r.photos){if(p.db||r.dbSaved.includes(p.id))continue;const u=await phGet(p.id);if(!u||have.has(u))continue;const id=uid();await phPut(id,u);d.photos.push({id,t:p.t});r.dbSaved.push(p.id);n++}
   save();renderDefects();$('#ro-msg').textContent=n?`已把 ${n} 張照片加進異常資料庫的「${d.n}」`:'這些照片已經在資料庫裡了'};
 $('#ro-back').onclick=()=>{$('#rep-out').style.display='none';roOpen=null;if($('#pg-rep').classList.contains('on'))$('#r-hist').scrollIntoView({block:'start'})};
-$('#ro-print').onclick=()=>{try{window.print()}catch(e){$('#ro-msg').textContent='這裡不能列印，請在安裝好的 App 裡使用'}};
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error(src));document.head.appendChild(sc)});
+const rmsg=t=>{$('#ro-msg').textContent=t};
+async function snap(){await loadJs('lib/html2canvas.min.js');const el=$('#ro-doc'),old=el.getAttribute('style')||'';
+  el.setAttribute('style','width:760px;max-width:none;padding:28px 32px;background:#fff');
+  try{return await html2canvas(el,{scale:2,backgroundColor:'#fff',windowWidth:820,useCORS:true,logging:false})}finally{el.setAttribute('style',old)}}
+const repName=ext=>{const r=S.reports.find(x=>x.id===roOpen);return (`異常報告_${r?r.t.replace('T','_').replace(':',''):''}_${r?r.line:''}${r&&r.roll?'_'+r.roll:''}`).replace(/[\\/:*?"<>|]/g,'')+'.'+ext};
+async function shareBlob(blob,name){const f=new File([blob],name,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});rmsg('');return}}catch(e){if(e&&e.name==='AbortError'){rmsg('');return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();rmsg('已下載 '+name)}catch(e){rmsg('這裡不能分享檔案，請在安裝好的 App 裡使用')}}
+$('#ro-img').onclick=async()=>{rmsg('產生圖片中…');try{const c=await snap();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));await shareBlob(b,repName('jpg'))}catch(e){rmsg('產生圖片失敗：'+e.message)}};
+$('#ro-pdf').onclick=async()=>{rmsg('產生 PDF 中…');try{const c=await snap();await loadJs('lib/jspdf.umd.min.js');const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({unit:'mm',format:'a4'}),M=10,PW=210-2*M,PH=297-2*M,pxPerMm=c.width/PW,pagePx=Math.floor(PH*pxPerMm);
+  for(let y=0,i=0;y<c.height;y+=pagePx,i++){const h=Math.min(pagePx,c.height-y),pc=document.createElement('canvas');pc.width=c.width;pc.height=h;
+    const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,h);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);
+    if(i)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',0.9),'JPEG',M,M,PW,h/pxPerMm)}
+  await shareBlob(pdf.output('blob'),repName('pdf'))}catch(e){rmsg('產生 PDF 失敗：'+e.message)}};
 $('#ro-copy').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;try{await navigator.clipboard.writeText(summary(r));$('#ro-msg').textContent='已複製，可以貼到 LINE'}catch(e){$('#ro-msg').textContent='無法自動複製'}};
 $('#ro-edit').onclick=()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;S.draft=JSON.parse(JSON.stringify(r));S.draft.refPh=[];S.draft.nowPh=[];curStep=0;save();$('#rep-out').style.display='none';$$('nav button').find(b=>b.dataset.p==='rep').click()};
 $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='再按一次確認刪除';return}
@@ -761,7 +776,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v14';$('#ver').textContent=APPVER;
+const APPVER='v15';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
