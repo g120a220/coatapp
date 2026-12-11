@@ -412,11 +412,11 @@ function calc(){
   // 外添加
   const am=n('am'),as=n('as')/100,ac=n('ac')/100,af=n('af')/100,ad=n('ad')/100;
   const D=am*as,f=af+ad,m=D*ad/(ac*(1-f)),ns=(D+m*ac)/(am+m)*100;
-  $('#r-add').innerHTML=cell('要加的化學品',fm(m*1000,1),'g','big')+cell('加完後佔乾膜',fm(f*100,2),'%')+cell('加完後膠的固含量',fm(ns,2),'%');
+  $('#r-add').innerHTML=cell('要加的化學品',fm(m*1000,1),'g')+cell('加完後佔乾膜',fm(f*100,2),'%')+cell('加完後膠的固含量',fm(ns,2),'%');
   warn('#w-add',[ok(f)&&f>=1&&'目標佔比不合理（≥ 100%）',ok(ns,as)&&Math.abs(ns-as*100)>=0.1&&`固含量從 ${fm(as*100,1)}% 變成 ${fm(ns,2)}%。要維持乾膜不變，pump 設定約 × ${fm(as*100/ns,3)}`]);
   // 稀釋
   const dm=n('dm'),ds=n('ds'),dt=n('dt'),sol=dm*(ds/dt-1);
-  $('#r-dil').innerHTML=cell('要加的溶劑',fm(sol,2),'kg','big')+cell('稀釋後總量',fm(dm+sol,2),'kg');
+  $('#r-dil').innerHTML=cell('要加的溶劑',fm(sol,2),'kg')+cell('稀釋後總量',fm(dm+sol,2),'kg');
   warn('#w-dil',[ok(ds,dt)&&dt>=ds&&'目標固含量要比目前低，否則不需要稀釋（要調高需要加膠或固體）']);
   // 生產時間
   const rm=n('rm'),rv=n('rv'),run=rm/rv;
@@ -772,7 +772,7 @@ $('#ro-del').onclick=()=>{const b=$('#ro-del');if(b.dataset.c!=='1'){b.dataset.c
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v19';$('#ver').textContent=APPVER;
+const APPVER='v20';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
