@@ -178,6 +178,17 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 .ref figure.ref img{outline:3px dashed var(--soft);outline-offset:-3px}.ref figure.now span{background:var(--red)}
 .ph figure .cap{position:static;width:100%;margin-top:6px;font-size:16px;min-height:40px;padding:6px 10px}
 .capv{font-size:14px;color:var(--soft);margin-top:4px;text-align:left}
+.ac{position:relative;flex:1}.ac input{width:100%}.acl{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #0003;display:none;max-height:300px;overflow:auto}
+.acl button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;min-height:44px;cursor:pointer}
+.acl button small{color:var(--soft);font-size:14px;white-space:nowrap}.acn{padding:10px 12px;font-size:14px;color:var(--soft)}
+.ph figure .ac{margin-top:6px}.ph .acl{position:static;box-shadow:none;margin-top:4px;max-height:220px}.ph figure .ac input{font-size:16px;min-height:40px;padding:6px 10px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-size:16px;background:light-dark(#fff,#151a1e)}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}.chip small{opacity:.75;font-size:14px}.chip button{width:32px;height:32px;border-radius:50%;border:0;background:#0002;color:inherit;font-size:16px;cursor:pointer}
+#cam{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#cam.flash{background:#fff}.cam-box{width:min(100vw,100vh - 200px);aspect-ratio:1;overflow:hidden;position:relative;outline:2px solid #fff6}.cam-box video{width:100%;height:100%;object-fit:cover;display:block}
+#cam p{color:#fff;margin:0;min-height:22px;font-size:14px}.cam-bar{display:flex;align-items:center;justify-content:space-around;width:100%;max-width:480px}
+.cam-bar button{font:inherit;font-size:16px;color:#fff;background:#fff2;border:0;border-radius:12px;min-width:88px;min-height:48px}
+#cam-shot{width:76px;height:76px;min-width:0!important;border-radius:50%!important;background:#fff!important;border:5px solid #888!important}
 .ref figure span{position:absolute;left:6px;top:6px;background:#000b;color:#fff;font-size:14px;padding:2px 8px;border-radius:999px}
 .step{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:light-dark(#fff,#151a1e)}
 .step.on{border:2px solid var(--ink)}
@@ -202,9 +213,10 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 .doc table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}.doc td,.doc th{border:1px solid #ccc;padding:6px 8px;text-align:left;white-space:normal}
 .doc table.st{table-layout:fixed}.doc table.st th{width:auto}.doc th{background:#f0f2f4;width:5em;font-weight:700;color:#111;font-size:14px}
 .doc .pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.doc.snap figure .bx{aspect-ratio:auto;height:218px}.doc.snap figure img{max-height:218px}
 .doc .dsub{font-size:14px;font-weight:700;margin:12px 0 6px}.doc .dsub span{font-weight:400;color:#555;font-size:12px;margin-left:8px}
 .doc h3 .k{font-weight:400;color:#555;font-size:12px;margin-left:8px}
-.doc table.rhd{table-layout:fixed}.doc table.rhd th{width:auto}.doc table+table,.doc table+svg{margin-top:6px}.doc figure{margin:0;break-inside:avoid}.doc figure{background:#f4f5f6;border:1px solid #ccc;border-radius:4px;padding:6px}.doc figure .bx{height:170px;display:flex;align-items:center;justify-content:center}.doc figure img{display:block;width:auto;height:auto;max-width:100%;max-height:170px}.doc figcaption{text-align:center}.doc figcaption{font-size:12px;color:#555;margin-top:2px}
+.doc table.rhd{table-layout:fixed}.doc table.rhd th{width:auto}.doc table+table,.doc table+svg{margin-top:6px}.doc figure{margin:0;break-inside:avoid}.doc figure{background:#f4f5f6;border:1px solid #ccc;border-radius:4px;padding:6px}.doc figure .bx{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}.doc figure img{display:block;width:auto;height:auto;max-width:100%;max-height:100%}.doc figcaption{text-align:center}.doc figcaption{font-size:12px;color:#555;margin-top:2px}
 @media print{body>*:not(#rep-out){display:none!important}#rep-out{position:static;display:block!important;overflow:visible}#rep-out .bar,#ro-msg{display:none}.doc{padding:0;max-width:none}body{padding:0;background:#fff}}
 </style>
 <section class="page" id="pg-rep">
@@ -248,9 +260,9 @@ details.grp summary small{font-weight:400;color:var(--soft);margin-left:auto;mar
 .di .th{width:72px;height:72px;border-radius:8px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--soft);font-size:14px}
 .di b{display:block;font-size:16px}.di small{color:var(--soft);font-size:14px}
 .ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 12px}
-.ph figure{flex:0 0 min(86%,420px);scroll-snap-align:start;margin:0;position:relative}
-.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
-.ph figure button{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
+.ph figure{flex:0 0 min(62%,300px);scroll-snap-align:start;margin:0;position:relative}
+.ph img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;display:block;background:var(--line)}
+.ph figure>button{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
 ol.cs,ol.fx{margin:4px 0 12px;padding-left:22px}ol.cs li,ol.fx li{margin:4px 0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tags span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--soft)}
 .act{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -296,6 +308,10 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
     <div id="gl-edit"></div>
     <div class="btns"><button class="btn" id="gl-add">＋ 新增膠</button></div>
   </div>
+  <div class="card">
+    <h2>照片描述選項</h2><p class="sub">拍照後點描述欄會跳出這些選項，一行一個；也可以每次自己打</p>
+    <textarea id="phl" class="t" style="width:100%;min-height:150px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#151a1e);color:var(--ink)"></textarea>
+  </div>
   <div class="card wide">
     <h2>App 更新</h2><p class="sub">有網路時按一下，直接從 GitHub 抓最新版本</p>
     <div class="read" style="margin-bottom:10px"><div><small>目前版本</small><b id="ver"></b></div></div>
@@ -322,6 +338,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
   </div>
 </section>
 </main>
+<div id="cam" role="dialog" aria-label="正方形相機"><div class="cam-box"><video playsinline muted></video></div><p id="cam-n"></p>
+  <div class="cam-bar"><button id="cam-x">取消</button><button id="cam-shot" aria-label="拍照"></button><button id="cam-ok">完成</button></div></div>
 <div id="rep-out"><div class="bar"><button id="ro-back">← 返回</button><button class="pri" id="ro-pdf">分享 PDF</button><button id="ro-img">分享圖片</button><button id="ro-ppt">PowerPoint</button><button id="ro-copy">複製文字摘要</button><button id="ro-db">本次照片存進資料庫</button><button id="ro-edit">修改</button><button id="ro-del">刪除</button></div><div class="doc" id="ro-doc"></div><p id="ro-msg" style="text-align:center;color:#555"></p></div>
 
 
@@ -345,6 +363,10 @@ const LOOK=['MD 向','TD 向','點狀','其他'];
 const SUB={'MD 向':['連續','不連續','有週期','無週期'],'TD 向':['貫穿','不貫穿'],'點狀':['有異物','無異物']};
 const PT_LOOK=['拉膜外觀','黑膠板外觀','貼片外觀','貼片＋黑膠板外觀'],PT_OTHER=['現場照片'],PT_ALL=[...PT_LOOK,...PT_OTHER];
 const ptOf=k=>k==='外觀缺陷'||!k?PT_LOOK:PT_OTHER;
+const DEF_PHL=['拉膜外觀','黑膠板外觀','貼片外觀','貼片＋黑膠板外觀','儀器畫面'];
+const normPh=p=>{if(typeof p==='string')p={id:p,t:''};const base=['現場照片','未分類','其他照片'].includes(p.t)?'':(p.t||'');p.t=[base,p.cap].filter(Boolean).join('：');delete p.cap;return p};
+const phLabels=()=>{const p=P();return (p.phLabels&&p.phLabels.length)?p.phLabels:DEF_PHL};
+const acHtml=(kind,attrs,ph,val='')=>`<div class="ac"><input type="text" data-ac="${kind}" ${attrs} placeholder="${ph}" value="${esc(val)}" autocomplete="off"><div class="acl"></div></div>`;
 const phSplit=(L,photos,urls)=>{const types=[...L,...(photos.some(p=>!L.includes(p.t))?['其他照片']:[])];
   return types.map(t=>[t,photos.map((p,i)=>[p,urls[i]]).filter(([p,u])=>(L.includes(t)?p.t===t:!L.includes(p.t))&&u)])};
 const KINDS=['外觀缺陷','數值異常'],DROPK=['設備異常','原物料異常'];
@@ -355,7 +377,7 @@ const normDef=d=>{d.kind=KINDS.includes(d.kind)?d.kind:'外觀缺陷';d.num=norm
   d.pos=[...new Set((d.pos||[]).map(v=>pm[v]||v).filter(v=>POS.includes(v)))];
   d.look=[...new Set((d.look||[]).map(v=>lm[v]||(LOOK.includes(v)?v:'其他')))];
   d.sub=(d.sub||[]).filter(v=>{const [m,x]=String(v).split('：');return d.look.includes(m)&&(SUB[m]||[]).includes(x)});
-  d.photos=(d.photos||[]).map(p=>typeof p==='string'?{id:p,t:'未分類'}:p).filter(p=>p&&p.id);return d};
+  d.photos=(d.photos||[]).filter(Boolean).map(normPh).filter(p=>p.id);return d};
 const newProj=name=>({id:uid(),name,clean:[],glues:[],defects:[]});
 const DEF={pump:'1.2',set:900,v:20,w:1310,s:30,pump2:'1.2',v2:25,w2:1310,
   am:20,as:30,ac:100,af:0,ad:1,dm:20,ds:32,dt:30,
@@ -447,6 +469,7 @@ function renderLists(){
   $('#gl-edit').innerHTML=p.glues.map((g,i)=>`<div class="row c"><input value="${esc(g.n)}" data-l="glues" data-i="${i}" data-f="n" aria-label="名稱"><input type="number" inputmode="decimal" value="${esc(g.s)}" data-l="glues" data-i="${i}" data-f="s" aria-label="固含量"><button data-rm="glues" data-i="${i}" aria-label="刪除">×</button></div>`).join('');
   $('#cl-sample').textContent=p.clean.length?'':'還沒有動作。可以自己新增，或到下方「從同事那裡匯入」載入專案檔。';
   $('#proj').innerHTML=S.projects.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+  $('#phl').value=phLabels().join('\n');
   $('#proj').value=S.cur;$('#pj-name').value=p.name;
   calc();
 }
@@ -456,6 +479,7 @@ document.addEventListener('click',e=>{
   const r=e.target.closest('[data-rm]');if(r){P()[r.dataset.rm].splice(+r.dataset.i,1);save();renderLists();return}
   const c=e.target.closest('[data-ck]');if(c){const k=c.dataset.ck;S.in.cc[k]=Math.max(0,(+S.in.cc[k]||0)+ +c.dataset.d);save();calc()}
 });
+$('#phl').oninput=e=>{P().phLabels=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save()};
 $('#cl-add').onclick=()=>{P().clean.push({id:uid(),c:'其他',n:'新動作',m:60});save();renderLists()};
 $('#gl-add').onclick=()=>{P().glues.push({n:'新膠',s:30});save();renderLists()};
 $('#glue-add').onchange=e=>{const g=P().glues[e.target.value];if(g)setIn('as',g.s)};
@@ -473,8 +497,8 @@ $('#del-no').onclick=()=>{$('#del-ask').style.display='none'};
 $('#del-yes').onclick=()=>{S.projects.splice(S.cur,1);if(!S.projects.length)S.projects.push(newProj('我的專案'));S.cur=0;save();$('#del-ask').style.display='none';renderLists()};
 const msg=t=>{$('#io-msg').textContent=t};
 async function exportObj(withPh){const p=P();
-  const defects=await Promise.all(p.defects.map(async d=>({n:d.n,kind:d.kind,num:d.num,pos:d.pos,look:d.look,sub:d.sub,causes:d.causes,fix:d.fix,acts:d.acts,photos:withPh?(await Promise.all(d.photos.map(async p=>({t:p.t,cap:p.cap||'',u:await phGet(p.id)})))).filter(p=>p.u):[]})));
-  return {app:'coatapp',ver:2,project:{name:p.name,clean:p.clean.map(({c,n,m})=>({c,n,m})),glues:p.glues.map(({n,s})=>({n,s})),defects}}}
+  const defects=await Promise.all(p.defects.map(async d=>({n:d.n,kind:d.kind,num:d.num,pos:d.pos,look:d.look,sub:d.sub,causes:d.causes,fix:d.fix,acts:d.acts,photos:withPh?(await Promise.all(d.photos.map(async p=>({t:p.t||'',u:await phGet(p.id)})))).filter(p=>p.u):[]})));
+  return {app:'coatapp',ver:2,project:{name:p.name,clean:p.clean.map(({c,n,m})=>({c,n,m})),glues:p.glues.map(({n,s})=>({n,s})),phLabels:p.phLabels,defects}}}
 $('#sh').onclick=async()=>{msg('準備中…');const txt=JSON.stringify(await exportObj($('#ex-ph').checked));const fn=(P().name||'專案').replace(/[\\/:*?"<>|]/g,'')+'.json';
   try{const f=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});msg('已開啟分享');return}}catch(e){if(e&&e.name==='AbortError'){msg('');return}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();msg('已下載 '+fn+'。如果沒有出現，請改用「複製成文字」')}catch(e){msg('這裡不能分享檔案，請改用「複製成文字」')}};
@@ -487,11 +511,12 @@ async function importTxt(t){let d;try{d=JSON.parse(t)}catch(e){msg('內容格式
   msg('匯入中…');
   const clean=p.clean.map(c=>({id:uid(),c:CATS.includes(c.c)?c.c:'其他',n:String(c.n??''),m:c.m===''||c.m==null?'':(+c.m||0)}));
   const glues=(p.glues||[]).map(g=>({n:String(g.n??''),s:+g.s||0}));
-  const raw=(p.defects||[]).map(x=>({x,ph:(x.photos||[]).map(q=>({u:typeof q==='string'?q:q&&q.u,t:q&&q.t&&(PT_ALL.includes(q.t)||q.t==='未分類')?q.t:'未分類',cap:q&&q.cap?String(q.cap):''})).filter(q=>typeof q.u==='string'&&q.u.startsWith('data:image/'))}));
-  const mk=async(x,ph)=>{const out=[];for(const q of ph){const id=uid();await phPut(id,q.u);out.push({id,t:q.t,cap:q.cap})}
+  const raw=(p.defects||[]).map(x=>({x,ph:(x.photos||[]).map(q=>({u:typeof q==='string'?q:q&&q.u,t:normPh({id:'x',t:q&&q.t?String(q.t):'',cap:q&&q.cap?String(q.cap):''}).t})).filter(q=>typeof q.u==='string'&&q.u.startsWith('data:image/'))}));
+  const mk=async(x,ph)=>{const out=[];for(const q of ph){const id=uid();await phPut(id,q.u);out.push({id,t:q.t})}
     return normDef({id:uid(),n:String(x.n??''),kind:x.kind,num:x.num,pos:x.pos,look:x.look,sub:x.sub,causes:String(x.causes??''),fix:String(x.fix??''),acts:(x.acts||[]).map(String),photos:out})};
   if(imMode==='merge'){const me=P();let na=0,ng=0,nd=0,np=0,skip=0;
     for(const a of clean){if(me.clean.some(m=>m.n===a.n))skip++;else{me.clean.push(a);na++}}
+    if(Array.isArray(p.phLabels))me.phLabels=[...new Set([...phLabels(),...p.phLabels.map(String)])];
     for(const g of glues){if(me.glues.some(m=>m.n===g.n))skip++;else{me.glues.push(g);ng++}}
     for(const {x,ph} of raw){const same=me.defects.find(m=>m.n===String(x.n??''));
       if(!same){me.defects.push(await mk(x,ph));nd++;np+=ph.length;continue}
@@ -501,7 +526,7 @@ async function importTxt(t){let d;try{d=JSON.parse(t)}catch(e){msg('內容格式
     msg(`已合併到「${me.name}」：新增 ${na} 個動作、${ng} 個膠、${nd} 個缺陷、${np} 張照片；${skip} 個同名項目保留你原本的內容`);return}
   const defects=[];for(const {x,ph} of raw)defects.push(await mk(x,ph));
   const base=String(p.name||'匯入專案'),name=S.projects.some(x=>x.name===base)?base+'（匯入）':base;
-  S.projects.push({id:uid(),name,clean,glues,defects});S.cur=S.projects.length-1;save();renderLists();defOpen=null;renderDefects();msg(`已匯入成新專案「${name}」`)}
+  S.projects.push({id:uid(),name,clean,glues,defects,phLabels:Array.isArray(p.phLabels)?p.phLabels.map(String):undefined});S.cur=S.projects.length-1;save();renderLists();defOpen=null;renderDefects();msg(`已匯入成新專案「${name}」`)}
 $('#im').onclick=()=>importTxt($('#io').value);
 $('#im-file').onchange=async e=>{const f=e.target.files[0];if(f)await importTxt(await f.text());e.target.value=''};
 
@@ -511,7 +536,7 @@ const phTx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{co
 const phPut=(id,u)=>phTx('readwrite',st=>st.put(u,id)).catch(()=>{});
 const phGet=id=>phTx('readonly',st=>st.get(id)).catch(()=>null);
 const phDel=id=>phTx('readwrite',st=>st.delete(id)).catch(()=>{});
-const shrink=f=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8))};img.onerror=()=>res(null);img.src=u});
+const shrink=(f,sq)=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas');if(sq){const s=Math.min(img.width,img.height),o=Math.min(1280,s);c.width=c.height=o;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,o,o)}else{const k=Math.min(1,1280/Math.max(img.width,img.height));c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height)}URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8))};img.onerror=()=>res(null);img.src=u});
 
 /* defects */
 const TPL=[
@@ -545,12 +570,10 @@ async function renderDefects(){
   $('#def-tpl').style.display=TPL.some(t=>!p.defects.some(x=>x.n===t.n))?'':'none';
   renderDefView();
 }
-const phGroups=async(d,edit)=>{const urls=await Promise.all(d.photos.map(p=>phGet(p.id)));
-  const L=ptOf(d.kind);
-  return phSplit(L,d.photos,urls).map(([t,it])=>{
-    if(!edit&&!it.length)return'';
-    return `<div class="lbl">${t}${it.length?'（'+it.length+'）':''}</div>`+(it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${t}">${edit?`<input class="cap" data-dcap="${p.id}" value="${esc(p.cap||'')}" placeholder="照片說明（可不填）"><button data-delph="${p.id}" aria-label="刪除照片">×</button>`:(p.cap?`<figcaption class="capv">${esc(p.cap)}</figcaption>`:'')}</figure>`).join('')}</div>`:'')+
-      (edit&&L.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px;margin:2px 0 12px">＋ 加${t.endsWith("照片")?t:t+"照片"}<input type="file" data-pt="${t}" accept="image/*" multiple hidden></label>`:'')}).join('')};
+const phGroups=async(d,edit)=>{const urls=await Promise.all(d.photos.map(p=>phGet(p.id)));const it=d.photos.map((p,i)=>[p,urls[i]]).filter(x=>x[1]);
+  if(!edit&&!it.length)return'';
+  return `<div class="lbl">照片${it.length?'（'+it.length+'）':''}</div>`+(it.length?`<div class="ph">${it.map(([p,u])=>`<figure><img src="${u}" alt="${esc(p.t||'照片')}">${edit?`${acHtml('ph',`data-dcap="${p.id}"`,'照片描述：選或自己打',p.t)}<button data-delph="${p.id}" aria-label="刪除照片">×</button>`:(p.t?`<figcaption class="capv">${esc(p.t)}</figcaption>`:'')}</figure>`).join('')}</div>`:'')+
+    (edit?`<div class="btns" style="margin:2px 0 12px"><button class="btn" data-cam="def">＋ 拍照（正方形）</button><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">＋ 從相簿選<input type="file" data-pt="" accept="image/*" multiple hidden></label></div>`:'')};
 async function renderDefView(){
   const v=$('#def-view'),d=P().defects.find(x=>x.id===defOpen);
   if(!d){v.innerHTML='<h2>缺陷內容</h2><p class="sub">點一個缺陷來看內容</p>';v.style.display=innerWidth>=860?'':'none';return}
@@ -577,12 +600,14 @@ async function renderDefView(){
     <label>可能原因（一行一個，常見的放前面）<textarea class="t" id="de-c">${esc(d.causes)}</textarea></label>
     <label style="margin-top:10px">處置手段／檢查順序（一行一個，報告會列出來直接點選）<textarea class="t" id="de-f">${esc(d.fix)}</textarea></label>
     <div class="lbl" style="margin-top:10px">相關的耗時動作（有估計時間的才放，報告和排程會用到）</div>
-    <div class="ck">${P().clean.map(a=>`<label><input type="checkbox" data-da="${esc(a.n)}" ${(d.acts||[]).includes(a.n)?'checked':''}> ${esc(a.n)}</label>`).join('')||'<span class="note">設定頁還沒有動作</span>'}</div>
+    <div class="chips2" id="de-acts">${(d.acts||[]).map(n=>actChip(n)).join('')}</div>
+    ${P().clean.length?acHtml('act','','打關鍵字找動作，例如 pu'):'<span class="note">設定頁還沒有動作</span>'}
     <div class="btns"><button class="btn pri" id="de-save">儲存</button><button class="btn" id="de-cancel">取消</button><button class="btn" id="de-del">刪除此項目</button></div>
     <div id="de-ask" class="warn" style="display:none">確定刪除這個項目和它的照片？<div class="btns"><button class="btn pri" id="de-yes">刪除</button><button class="btn" id="de-no">取消</button></div></div>`;
   }
 }
-const readForm=d=>{$$('[data-dcap]').forEach(x=>{const p=d.photos.find(q=>q.id===x.dataset.dcap);if(p)p.cap=x.value});d.n=$('#de-n').value||'未命名';const loc=$$('[data-dp="局部"]').some(x=>x.checked);const k=$$('[data-dk]').find(x=>x.checked);if(k)d.kind=k.dataset.dk;
+const actChip=n=>{const a=P().clean.find(x=>x.n===n);return `<span class="chip">${esc(n)}${a&&+a.m?`<small>${hm(+a.m)}</small>`:''}<button type="button" data-darm aria-label="移除">×</button><input type="checkbox" data-da="${esc(n)}" checked hidden></span>`};
+const readForm=d=>{$$('[data-dcap]').forEach(x=>{const p=d.photos.find(q=>q.id===x.dataset.dcap);if(p)p.t=x.value.trim()});d.n=$('#de-n').value||'未命名';const loc=$$('[data-dp="局部"]').some(x=>x.checked);const k=$$('[data-dk]').find(x=>x.checked);if(k)d.kind=k.dataset.dk;
   if($('#de-ni'))d.num={item:$('#de-ni').value,unit:$('#de-nu').value,lo:$('#de-nl').value,hi:$('#de-nh').value};d.pos=$$('[data-dp]').filter(x=>x.checked&&(loc||!SIDE.includes(x.dataset.dp))).map(x=>x.dataset.dp);
   d.sub=$$('[data-ds]').filter(x=>x.checked).map(x=>x.dataset.ds);
   d.look=$$('[data-dl]').filter(x=>x.checked||d.sub.some(v=>v.startsWith(x.dataset.dl+'：'))).map(x=>x.dataset.dl);
@@ -597,14 +622,16 @@ $('#def-view').onclick=async e=>{const t=e.target,d=P().defects.find(x=>x.id===d
   else if(t.dataset.addact){const id=t.dataset.addact;S.in.cc[id]=(+S.in.cc[id]||0)+1;save();calc();$('#dv-msg').textContent='已加進「生產預估」的中間動作'}
   else if(t.id==='de-cancel'){defEdit=false;renderDefects()}
   else if(t.id==='de-save'){readForm(d);save();defEdit=false;renderDefects()}
+  else if(t.dataset.darm!=null){t.closest('.chip').remove()}
+  else if(t.dataset.cam==='def'){openCam(async us=>{const sc=scrollY;readForm(d);for(const u of us){const id=uid();await phPut(id,u);d.photos.push({id,t:'',at:Date.now()})}save();await renderDefView();scrollTo(0,sc)})}
   else if(t.dataset.delph){const sc=scrollY;readForm(d);await phDel(t.dataset.delph);d.photos=d.photos.filter(x=>x.id!==t.dataset.delph);save();await renderDefView();scrollTo(0,sc)}
   else if(t.id==='de-del'){$('#de-ask').style.display='block'}
   else if(t.id==='de-no'){$('#de-ask').style.display='none'}
   else if(t.id==='de-yes'){for(const p of d.photos)await phDel(p.id);P().defects=P().defects.filter(x=>x!==d);save();defOpen=null;defEdit=false;renderDefects()}};
 $('#def-view').onchange=async e=>{const t=e.target;
   if(t.dataset.dp==='局部'){$('#de-sideblk').style.display=t.checked?'':'none';return}
-  if(t.dataset.dk){const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;readForm(d);save();await renderDefView();scrollTo(0,sc);return}if(!t.dataset.pt)return;const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;
-  readForm(d);for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);d.photos.push({id,t:t.dataset.pt,at:Date.now()})}}save();await renderDefView();scrollTo(0,sc)};
+  if(t.dataset.dk){const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;readForm(d);save();await renderDefView();scrollTo(0,sc);return}if(t.dataset.pt==null)return;const d=P().defects.find(x=>x.id===defOpen);if(!d)return;const sc=scrollY;
+  readForm(d);for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);d.photos.push({id,t:'',at:Date.now()})}}save();await renderDefView();scrollTo(0,sc)};
 
 /* 異常報告 */
 const RES=['已恢復','觀察中','未恢復'];
@@ -614,7 +641,7 @@ const EVAL=['已恢復','有改善','沒變化','變差'];
 const blankItem=()=>({def:'',kind:'',num:{...normNum(),v0:''},desc:'',rng:[],side:[],photos:[],nowPh:[],refPh:[],ref:[],steps:[]});
 const blankDraft=()=>({id:null,t:'',roll:'',line:(S.draft&&S.draft.line)||'A',mode:'sep',items:[blankItem()],steps:[],res:'',scrap:'',note:''});
 const toSteps=r=>{if(Array.isArray(r.steps))return;const it=[...(r.fix||[]).map(n=>({n,m:0})),...(r.acts||[]).map((n,i)=>({n,m:(r.actMin&&r.actMin[i])||0}))];r.steps=it.length?[{items:it,ev:'',note:''}]:[];delete r.fix;delete r.acts;delete r.actMin};
-const fixItem=it=>{const b=blankItem();Object.keys(b).forEach(k=>{if(it[k]==null)it[k]=b[k]});it.num={...normNum(it.num),v0:it.num&&it.num.v0!=null?String(it.num.v0):''};it.kind=it.kind||(it.def?'外觀缺陷':'');return it};
+const fixItem=it=>{const b=blankItem();Object.keys(b).forEach(k=>{if(it[k]==null)it[k]=b[k]});it.photos=it.photos.map(normPh);it.ref=(it.ref||[]).map(normPh);it.num={...normNum(it.num),v0:it.num&&it.num.v0!=null?String(it.num.v0):''};it.kind=it.kind||(it.def?'外觀缺陷':'');return it};
 const fixR=r=>{if(!Array.isArray(r.items)){toSteps(r);r.items=[{def:r.def||'',kind:r.kind||'',num:r.num,desc:r.desc||'',rng:r.rng||[],side:r.side||[],photos:r.photos||[],nowPh:r.nowPh||[],refPh:r.refPh||[],ref:r.ref||[],steps:r.steps||[]}];
     r.steps=[];r.mode='sep';['def','kind','num','desc','rng','side','photos','nowPh','refPh','ref'].forEach(k=>delete r[k])}
   r.mode=r.mode||'sep';r.steps=r.steps||[];r.items.forEach(fixItem)};
@@ -635,7 +662,6 @@ const pickHtml=(key,opts,isOn,lab=v=>v)=>opts.map((v,i)=>`<button data-${key}="$
 function stepsHtml(d,scope){const J=scope==='j',it=J?null:d.items[+scope],steps=J?d.steps:it.steps;
   const its=J?d.items:[it],fxl=[...new Set(its.flatMap(x=>lines(defOf(x)&&defOf(x).fix)))],all=P().clean;
   let cs=curStep[scope]??0;if(cs>=steps.length)cs=steps.length-1;curStep[scope]=cs;
-  const opn=new Set($$(`[data-scope="${scope}"] details[open]`).map(x=>x.dataset.c));
   const evTxt=st=>J?d.items.map((x,i)=>st.ev&&st.ev[i]?`${i+1}:${st.ev[i]}`:'').filter(Boolean).join(' '):st.ev;
   return (steps.map((st,i)=>{const has=n=>st.items.some(x=>x.n===n),mins=stepMin(st);
     const head=`<div class="sth"><b>第 ${i+1} 步</b><button data-sup="${i}" aria-label="往前">↑</button><button data-sdn="${i}" aria-label="往後">↓</button><button data-sdel="${i}" aria-label="刪除這一步">×</button></div>`;
@@ -643,14 +669,13 @@ function stepsHtml(d,scope){const J=scope==='j',it=J?null:d.items[+scope],steps=
     const sum=`<div class="ssum" data-sopen="${i}">${st.items.length?esc(st.items.map(x=>x.n).join(' ＋ ')):'<span class="note">還沒選處置</span>'}${mins?`<small style="color:var(--soft)">　${hm(mins)} 小時</small>`:''}${sev?`　→ <span class="ev ${J?'':'ev-'+sev}">${esc(sev)}</span>`:''}</div>`;
     if(i!==cs)return `<div class="step">${head}${sum}</div>`;
     const chip=(n,m)=>`<button data-sit="${esc(n)}" data-m="${m}" class="${has(n)?'on':''}">${esc(n)}${m?`<small>${hm(m)}</small>`:''}</button>`;
-    const custom=st.items.filter(x=>!x.m&&!fxl.includes(x.n));
     const evRow=(k,lab,cur,val,numIt)=>`<div class="lbl" style="margin-top:10px">${lab}</div><div class="pick">${EVAL.map(v=>`<button data-sev="${v}" data-k="${k}" class="${cur===v?'on':''}">${v}</button>`).join('')}</div>
       ${numIt?`<label style="margin:-4px 0 6px">做完後的${esc(numIt.num.item||'量測值')}<input type="number" inputmode="decimal" data-sval="${k}" value="${esc(val??'')}"></label>`:''}`;
     return `<div class="step on">${head}
-      <div class="lbl" style="margin-top:6px">處置手段</div><div class="pick">${[...fxl,...custom.map(x=>x.n)].map(n=>chip(n,0)).join('')||'<span class="note">先選異常，會列出異常頁填的處置手段</span>'}</div>
-      <div class="addrow"><input type="text" data-sadd placeholder="其他處置，例如：降機速到 15"><button class="btn" data-saddbtn>加入</button></div>
-      <div class="lbl">耗時動作</div>
-      ${CATS.map(c=>{const ia=all.filter(a=>a.c===c);return ia.length?`<details class="grp" data-c="${c}" ${opn.has(c)||ia.some(a=>has(a.n))?'open':''}><summary>${c}</summary><div class="pick">${ia.map(a=>chip(a.n,+a.m||0)).join('')}</div></details>`:''}).join('')||'<span class="note">設定頁還沒有動作</span>'}
+      <div class="lbl" style="margin-top:6px">這一步做了什麼</div>
+      <div class="chips2">${st.items.map(x=>`<span class="chip on">${esc(x.n)}${x.m?`<small>${hm(x.m)}</small>`:''}<button type="button" data-sit="${esc(x.n)}" data-m="${x.m||0}" aria-label="移除">×</button></span>`).join('')||'<span class="note">還沒選，從下面點選或搜尋</span>'}</div>
+      ${fxl.filter(n=>!has(n)).length?`<div class="lbl">這個異常的處置手段</div><div class="pick">${fxl.filter(n=>!has(n)).map(n=>chip(n,0)).join('')}</div>`:''}
+      <div class="addrow">${acHtml('stp','data-sadd','搜尋處置或耗時動作，例如打 pu')}<button class="btn" data-saddbtn>加入</button></div>
       ${st.items.length>1?`<div class="warn">這一步同時改了 ${st.items.length} 個變因，之後比較難判斷是哪個有效</div>`:''}
       ${J?d.items.map((x,k)=>evRow(k,`對${itName(d,k)}（${esc(x.def||'未選')}）的效果`,(st.ev||{})[k],(st.val||{})[k],x.kind==='數值異常'?x:null)).join('')
         :evRow('',`做完的結果`,st.ev,st.val,it.kind==='數值異常'?it:null)}
@@ -675,7 +700,7 @@ function stepInput(e){const box=e.target.closest('[data-scope]');if(!box)return;
 async function itemHtml(d,i){const it=d.items[i],K=it.kind||'外觀缺陷',n=it.num,defs=P().defects,dd=defOf(it);
   const head=`<div class="sth"><b>${itName(d,i)}${it.def?'：'+esc(it.def):''}</b>${d.items.length>1?`<button data-idel="${i}" aria-label="刪除這個異常">×</button>`:''}</div>`;
   if(i!==curItem){const nph=it.photos.length+it.nowPh.length;return `<div class="step" data-item="${i}">${head}<div class="ssum" data-iopen="${i}">${it.def?esc(K):'<span class="note">還沒選異常</span>'}${nph?`　照片 ${nph} 張`:''}${!joint(d)&&it.steps.length?`　步驟 ${it.steps.length}`:''}<small style="color:var(--soft)">　點一下展開</small></div></div>`}
-  const urls=await Promise.all(it.photos.map(p=>phGet(p.id)));const PL=ptOf(K);
+  const urls=await Promise.all(it.photos.map(p=>phGet(p.id)));
   const dph=(dd&&dd.photos)||[];it.refPh=it.refPh.filter(id=>dph.some(p=>p.id===id));it.nowPh=it.nowPh.filter(id=>dph.some(p=>p.id===id));
   const ru=await Promise.all(dph.map(p=>phGet(p.id))),roleOf=id=>it.nowPh.includes(id)?'now':it.refPh.includes(id)?'ref':'';
   return `<div class="step on" data-item="${i}">${head}
@@ -689,8 +714,9 @@ async function itemHtml(d,i){const it=d.items[i],K=it.kind||'外觀缺陷',n=it.
     <div class="lbl" style="margin-top:10px">範圍</div><div class="pick">${pickHtml('irng',RANGE,v=>it.rng.includes(v))}</div>
     ${it.rng[0]==='局部'?`<div class="lbl">側別</div><div class="pick">${pickHtml('iside',SIDE,v=>it.side.includes(v))}</div>`:''}
     <div class="lbl">${K==='外觀缺陷'?'照片 <span class="rq">*</span>（至少一張）':'照片（可不填）'}</div>
-    ${phSplit(PL,it.photos,urls).map(([t,ps])=>`<div style="font-size:14px;margin:6px 0 2px">${t}${ps.length?'（'+ps.length+'）':''}</div>${ps.length?`<div class="ph">${ps.map(([p,u])=>`<figure><img src="${u}" alt="${t}"><button data-rdel="${p.id}" aria-label="刪除照片">×</button><input class="cap" data-pcap="${p.id}" value="${esc(p.cap||'')}" placeholder="照片說明（可不填）"></figure>`).join('')}</div>`:''}${PL.includes(t)?`<label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px;margin:2px 0 8px">＋ 拍照／選照片<input type="file" data-rpt="${t}" accept="image/*" multiple hidden></label>`:''}`).join('')}
-    ${dph.length?`<div class="lbl" style="margin-top:6px">異常資料庫裡的照片（點一下切換：<b>本次</b> → <b>參考</b> → 不附）</div><p class="note" style="margin:0 0 6px">今天才加進資料庫的照片，會自動當成本次照片</p><div class="ph ref">${dph.map((p,k)=>{const ro=roleOf(p.id);return ru[k]?`<figure data-ref="${p.id}" class="${ro?'on':''} ${ro}"><img src="${ru[k]}" alt="${esc(p.t)}"><span>${ro==='now'?'本次・':ro==='ref'?'參考・':''}${esc(p.t)}</span>${p.cap?`<figcaption class="capv">${esc(p.cap)}</figcaption>`:''}</figure>`:''}).join('')}</div>`:''}
+    ${it.photos.some((p,k)=>urls[k])?`<div class="ph">${it.photos.map((p,k)=>urls[k]?`<figure><img src="${urls[k]}" alt="${esc(p.t||'照片')}"><button data-rdel="${p.id}" aria-label="刪除照片">×</button>${acHtml('ph',`data-pcap="${p.id}"`,'照片描述：選或自己打',p.t)}</figure>`:'').join('')}</div>`:''}
+    <div class="btns" style="margin:2px 0 8px"><button class="btn" data-cam="rep">＋ 拍照（正方形）</button><label class="btn" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">＋ 從相簿選<input type="file" data-rpt="" accept="image/*" multiple hidden></label></div>
+    ${dph.length?`<div class="lbl" style="margin-top:6px">異常資料庫裡的照片（點一下切換：<b>本次</b> → <b>參考</b> → 不附）</div><p class="note" style="margin:0 0 6px">今天才加進資料庫的照片，會自動當成本次照片</p><div class="ph ref">${dph.map((p,k)=>{const ro=roleOf(p.id);return ru[k]?`<figure data-ref="${p.id}" class="${ro?'on':''} ${ro}"><img src="${ru[k]}" alt="${esc(p.t)}"><span>${ro==='now'?'本次':ro==='ref'?'參考':'不附'}</span>${p.t?`<figcaption class="capv">${esc(p.t)}</figcaption>`:''}</figure>`:''}).join('')}</div>`:''}
     ${joint(d)?'':`<div class="lbl" style="margin-top:6px">處置步驟（照做的順序，一步盡量只改一個變因，做完給評價）</div><div data-scope="${i}">${stepsHtml(d,String(i))}</div>`}
   </div>`}
 async function renderRep(){
@@ -718,16 +744,17 @@ $('#r-jsteps').onclick=e=>{stepClick(e)};$('#r-jsteps').oninput=stepInput;
 $('#r-items').onclick=async e=>{const d=D();if(stepClick(e))return;const box=e.target.closest('[data-item]');if(!box)return;const i=+box.dataset.item,it=d.items[i],t=e.target;
   const o=t.closest('[data-iopen]');if(o){curItem=+o.dataset.iopen;renderRep();return}
   const del=t.closest('[data-idel]');if(del){d.items.splice(+del.dataset.idel,1);if(d.items.length===1&&d.mode==='joint'){const it0=d.items[0];if(!it0.steps.length)it0.steps=d.steps.map(st=>({items:st.items,note:st.note,ev:(st.ev||{})[0]||'',val:(st.val||{})[0]??''}))}curItem=Math.max(0,curItem-1);save();renderRep();return}
+  if(t.dataset.cam==='rep'){openCam(async us=>{for(const u of us){const id=uid();await phPut(id,u);it.photos.push({id,t:''})}save();renderRep()});return}
   const ref=t.closest('[data-ref]');if(ref){const id=ref.dataset.ref;if(it.nowPh.includes(id)){it.nowPh=it.nowPh.filter(x=>x!==id);it.refPh.push(id)}else if(it.refPh.includes(id)){it.refPh=it.refPh.filter(x=>x!==id)}else it.nowPh.push(id);save();renderRep();return}
   if(t.dataset.rdel){const id=t.dataset.rdel;if(!S.reports.some(r=>allPh(r).some(p=>p.id===id)))await phDel(id);it.photos=it.photos.filter(p=>p.id!==id);save();renderRep();return}
   const b=t.closest('[data-irng],[data-iside]');if(b){if(b.dataset.irng!=null){const v=RANGE[+b.dataset.irng];it.rng=it.rng[0]===v?[]:[v];if(v!=='局部')it.side=[]}else it.side=tog(it.side,SIDE[+b.dataset.iside]);save();renderRep()}};
 $('#r-items').oninput=e=>{stepInput(e);const box=e.target.closest('[data-item]');if(!box)return;const it=D().items[+box.dataset.item],t=e.target;
   if(t.dataset.rn){it.num[t.dataset.rn]=t.value;save();if(t.dataset.rn!=='item'){const w=box.querySelector(':scope > .warn'),bad=inSpec(it.num.v0,it.num)===false;if(!!w!==bad)renderRep()}}
   else if(t.dataset.idesc!=null){it.desc=t.value;save()}
-  else if(t.dataset.pcap){const p=it.photos.find(x=>x.id===t.dataset.pcap);if(p){p.cap=t.value;save()}}};
+  else if(t.dataset.pcap){const p=it.photos.find(x=>x.id===t.dataset.pcap);if(p){p.t=t.value.trim();save()}}};
 $('#r-items').onchange=async e=>{const box=e.target.closest('[data-item]');if(!box)return;const it=D().items[+box.dataset.item],t=e.target;
   if(t.dataset.idef!=null){setDef(it,t.value);save();renderRep();return}
-  if(t.dataset.rpt){for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);it.photos.push({id,t:t.dataset.rpt,cap:''})}}save();renderRep()}};
+  if(t.dataset.rpt!=null){for(const f of t.files){const u=await shrink(f);if(u){const id=uid();await phPut(id,u);it.photos.push({id,t:''})}}save();renderRep()}};
 $('#r-items').onkeydown=e=>{if(e.target.dataset.sadd!=null&&e.key==='Enter'){e.preventDefault();e.target.closest('[data-scope]').querySelector('[data-saddbtn]').click()}};
 $('#r-jsteps').onkeydown=$('#r-items').onkeydown;
 $('#r-clear').onclick=async()=>{const d=D();for(const it of d.items)for(const p of it.photos)if(!S.reports.some(r=>allPh(r).some(q=>q.id===p.id)))await phDel(p.id);S.draft=blankDraft();curItem=0;save();$('#r-warn').innerHTML='';renderRep()};
@@ -738,8 +765,8 @@ $('#r-go').onclick=async()=>{const d=D(),miss=[];
   if(miss.length){warn('#r-warn',[`還沒填：${miss.join('、')}`]);return}$('#r-warn').innerHTML='';
   const r=JSON.parse(JSON.stringify({...d,proj:P().name}));if(r.items.length<2)r.mode='sep';
   for(let i=0;i<r.items.length;i++){const it=r.items[i],src=d.items[i],dd0=defOf(src),dp=dd0?dd0.photos:[];it.kind=it.kind||'外觀缺陷';
-    for(const p of dp.filter(p=>src.nowPh.includes(p.id))){const u=await phGet(p.id);if(u){const id=uid();await phPut(id,u);it.photos.push({id,t:p.t,cap:p.cap||'',db:1})}}
-    it.ref=[];for(const p of dp.filter(p=>src.refPh.includes(p.id))){const u=await phGet(p.id);if(u){const id=uid();await phPut(id,u);it.ref.push({id,t:p.t,cap:p.cap||''})}}
+    for(const p of dp.filter(p=>src.nowPh.includes(p.id))){const u=await phGet(p.id);if(u){const id=uid();await phPut(id,u);it.photos.push({id,t:p.t||'',db:1})}}
+    it.ref=[];for(const p of dp.filter(p=>src.refPh.includes(p.id))){const u=await phGet(p.id);if(u){const id=uid();await phPut(id,u);it.ref.push({id,t:p.t||''})}}
     delete it.nowPh;delete it.refPh;it.steps=it.steps.filter(st=>st.items.length)}
   r.steps=r.mode==='joint'?r.steps.filter(st=>st.items.length):[];
   if(r.id){const old=S.reports.find(x=>x.id===r.id);if(old)old.items.forEach(x=>(x.ref||[]).forEach(p=>phDel(p.id)));const i=S.reports.findIndex(x=>x.id===r.id);if(i>=0)S.reports[i]=r;else S.reports.push(r)}else{r.id=uid();S.reports.push(r)}
@@ -758,7 +785,7 @@ const numBlock=(n,pts)=>{pts=pts.filter(p=>isFinite(parseFloat(p[1])));
     ${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${inSpec(v,n)===false?'#e8251a':'#111'}"/><text x="${X(i)}" y="${Y(v)-10}" font-size="12" text-anchor="middle" fill="#111">${v}</text><text x="${X(i)}" y="${H-10}" font-size="12" text-anchor="middle" fill="#555">${esc(pts[i][0])}</text>`).join('')}</svg>`}
   return `<div class="dsub">${esc(n.item||'量測值')} 變化${specTxt(n)?'<span>'+esc(specTxt(n))+'</span>':''}</div>
   <table><tr>${pts.map(p=>`<th style="width:auto;text-align:center">${esc(p[0])}</th>`).join('')}</tr><tr>${pts.map(p=>cell(p[1])).join('')}</tr></table>${svg}`};
-const figs=(list,urls,lab)=>`<div class="pg">${list.map((p,k)=>urls[k]?`<figure><div class="bx"><img src="${urls[k]}" alt="${esc(p.t)}"></div><figcaption>${lab(p,k)}${p.cap?'<br><b>'+esc(p.cap)+'</b>':''}</figcaption></figure>`:'').join('')}</div>`;
+const figs=(list,urls,lab)=>`<div class="pg">${list.map((p,k)=>urls[k]?`<figure><div class="bx"><img src="${urls[k]}" alt="${esc(p.t||'照片')}"></div><figcaption>${lab(p,k)}</figcaption></figure>`:'').join('')}</div>`;
 const stepTable=(steps,evCell,showTot=true)=>{const tot=steps.reduce((a,st)=>a+stepMin(st),0);
   return steps.length?`<table class="st"><colgroup><col style="width:2.6em"><col><col style="width:${evCell.w}"><col style="width:6.5em"></colgroup><tr><th>#</th><th>處置</th><th>評價</th><th>耗時</th></tr>${steps.map((st,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(st.items.map(x=>x.n).join(' ＋ '))}${st.items.length>1?'<br><small style="color:#a33;font-size:12px">同時改了 '+st.items.length+' 個變因</small>':''}${st.note?'<br><small style="color:#555;font-size:12px">'+esc(st.note)+'</small>':''}</td><td>${evCell.f(st)}</td><td>${stepMin(st)?hm(stepMin(st))+' 小時':'—'}</td></tr>`).join('')}${showTot&&tot?`<tr><th colspan="3" style="text-align:right">耗時合計</th><td>${hm(tot)} 小時</td></tr>`:''}</table>`:'<p>—</p>'};
 async function openReport(id){const r=S.reports.find(x=>x.id===id);if(!r)return;roOpen=id;const J=r.mode==='joint'&&r.items.length>1,multi=r.items.length>1;
@@ -767,16 +794,16 @@ async function openReport(id){const r=S.reports.find(x=>x.id===id);if(!r)return;
     const dd=P().defects.find(x=>x.n===it.def),tags=dd&&dd.kind==='外觀缺陷'?tagsOf(dd).filter(t=>!POS.includes(t)):[];
     const side=it.rng[0]==='全幅寬'?'全部（O／C／M）':esc(it.side.join('、'))||'—';
     const pts=[['起始',it.num.v0],...(J?r.steps.map((st,k)=>['第 '+(k+1)+' 步',(st.val||{})[i]]):it.steps.map((st,k)=>['第 '+(k+1)+' 步',st.val]))];
-    const groups=phSplit(ptOf(it.kind),it.photos,urls).filter(([t,ps])=>ps.length);
+
     body+=`<h3>${multi?`異常 ${i+1}：`:''}${esc(it.def)}<span class="k">${esc(it.kind)}</span></h3>
     <table><tr><th>範圍</th><td>${esc(it.rng.join('、'))||'—'}</td><th>側別</th><td>${side}</td></tr>${tags.length?`<tr><th>外觀</th><td colspan="3">${esc(tags.join('・'))}</td></tr>`:''}${it.desc?`<tr><th>現象</th><td colspan="3">${esc(it.desc)}</td></tr>`:''}</table>
     ${it.kind==='數值異常'?numBlock(it.num,pts):''}
-    ${groups.length?`<div class="dsub">本次照片</div>${figs(groups.flatMap(([t,ps])=>ps.map(x=>x[0])),groups.flatMap(([t,ps])=>ps.map(x=>x[1])),p=>esc(PT_ALL.includes(p.t)?p.t:'照片'))}`:''}
-    ${(it.ref||[]).some((p,k)=>rurls[k])?`<div class="dsub">參考照片<span>異常資料庫的過去案例，非本次</span></div>${figs(it.ref,rurls,p=>'參考：'+esc(p.t))}`:''}
+    ${it.photos.some((p,k)=>urls[k])?`<div class="dsub">本次照片</div>${figs(it.photos,urls,p=>p.t?'<b>'+esc(p.t)+'</b>':'照片')}`:''}
+    ${(it.ref||[]).some((p,k)=>rurls[k])?`<div class="dsub">參考照片<span>異常資料庫的過去案例，非本次</span></div>${figs(it.ref,rurls,p=>'參考'+(p.t?'：'+esc(p.t):''))}`:''}
     ${J?'':`<div class="dsub">處置步驟</div>${stepTable(it.steps,{w:'5.5em',f:st=>`<b>${esc(st.ev||'')||'—'}</b>${it.kind==='數值異常'&&st.val!==''&&st.val!=null?'<br><small style="font-size:12px">'+esc(it.num.item)+' '+esc(st.val)+'</small>':''}`})}`}`}
   const allMin=(J?r.steps:r.items.flatMap(x=>x.steps)).reduce((a,st)=>a+stepMin(st),0);
   $('#ro-doc').innerHTML=`<h1>塗布異常報告</h1>
-  <table class="rhd"><colgroup><col style="width:3.6em"><col><col style="width:3.6em"><col><col style="width:3.6em"><col></colgroup><tr><th>日期</th><td>${esc(r.t.replace('T',' '))}</td><th>線別</th><td>${esc(r.line)} line</td><th>卷號</th><td>${esc(r.roll)||'—'}</td></tr>
+  <table class="rhd"><colgroup><col style="width:4.4em"><col><col style="width:4.4em"><col><col style="width:4.4em"><col></colgroup><tr><th>日期</th><td>${esc(r.t.replace('T',' '))}</td><th>線別</th><td>${esc(r.line)} line</td><th>卷號</th><td>${esc(r.roll)||'—'}</td></tr>
   <tr><th>專案</th><td>${esc(r.proj||'—')}</td><th>結果</th><td><b>${esc(r.res)||'—'}</b></td><th>報廢</th><td>${r.scrap?esc(r.scrap)+' m':'—'}</td></tr>
   ${multi||allMin?`<tr><th>異常</th><td colspan="${allMin?3:5}">${esc(r.items.map(x=>x.def).join('、'))}${multi?`（${J?'一起處理':'各自處理'}）`:''}</td>${allMin?`<th>總耗時</th><td>${hm(allMin)} 小時</td>`:''}</tr>`:''}
   ${r.note?`<tr><th>備註</th><td colspan="5">${esc(r.note)}</td></tr>`:''}</table>
@@ -795,16 +822,16 @@ const summary=r=>{const J=r.mode==='joint'&&r.items.length>1,multi=r.items.lengt
 $('#ro-db').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;r.dbSaved=r.dbSaved||[];let n=0;const miss=[];
   for(const it of r.items){const d=P().defects.find(x=>x.n===it.def);if(!d){if(it.photos.length)miss.push(it.def);continue}
     const have=new Set(await Promise.all(d.photos.map(p=>phGet(p.id))));
-    for(const p of it.photos){if(p.db||r.dbSaved.includes(p.id))continue;const u=await phGet(p.id);if(!u||have.has(u))continue;const id=uid();await phPut(id,u);d.photos.push({id,t:p.t,cap:p.cap||''});r.dbSaved.push(p.id);n++}}
+    for(const p of it.photos){if(p.db||r.dbSaved.includes(p.id))continue;const u=await phGet(p.id);if(!u||have.has(u))continue;const id=uid();await phPut(id,u);d.photos.push({id,t:p.t||''});r.dbSaved.push(p.id);n++}}
   save();renderDefects();$('#ro-msg').textContent=(n?`已把 ${n} 張照片加進異常資料庫`:'沒有新照片要存（從資料庫帶來的、或已存過的不會重複）')+(miss.length?`；資料庫裡沒有「${miss.join('、')}」，請先在異常頁建立`:'')};
 $('#ro-back').onclick=()=>{$('#rep-out').style.display='none';roOpen=null;if($('#pg-rep').classList.contains('on'))$('#r-hist').scrollIntoView({block:'start'})};
 const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error(src));document.head.appendChild(sc)});
 const rmsg=t=>{$('#ro-msg').textContent=t};
 let cutsPx=[];
 async function snap(){await loadJs('lib/html2canvas.min.js');const el=$('#ro-doc'),old=el.getAttribute('style')||'';
-  el.setAttribute('style','width:760px;max-width:none;padding:28px 32px;background:#fff');
+  el.setAttribute('style','width:760px;max-width:none;padding:28px 32px;background:#fff');el.classList.add('snap');
   try{const top=el.getBoundingClientRect().top;cutsPx=[...el.querySelectorAll('h3,.dsub,tr,figure,svg,table,p')].map(x=>(x.getBoundingClientRect().top-top)*2).filter(y=>y>0).sort((a,b)=>a-b);
-    return await html2canvas(el,{scale:2,backgroundColor:'#fff',windowWidth:820,useCORS:true,logging:false})}finally{el.setAttribute('style',old)}}
+    return await html2canvas(el,{scale:2,backgroundColor:'#fff',windowWidth:820,useCORS:true,logging:false})}finally{el.setAttribute('style',old);el.classList.remove('snap')}}
 const repName=ext=>{const r=S.reports.find(x=>x.id===roOpen);return (`異常報告_${r?r.t.replace('T','_').replace(':',''):''}_${r?r.line:''}${r&&r.roll?'_'+r.roll:''}`).replace(/[\\/:*?"<>|]/g,'')+'.'+ext};
 async function shareBlob(blob,name){const f=new File([blob],name,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});rmsg('');return}}catch(e){if(e&&e.name==='AbortError'){rmsg('');return}}
@@ -860,10 +887,10 @@ async function makePpt(r){await loadJs('lib/pptxgen.bundle.js');const pptx=new P
     const groups=[];if(onInfo)groups.push({sl:s,list:ph.slice(0,onInfo),y:y0});for(let k=onInfo;k<ph.length;k+=6)groups.push({list:ph.slice(k,k+6),y:1.05});
     for(const g of groups){if(!g.sl){s=pptx.addSlide();title(s,nm+'　照片',groups.length>1?`${groups.indexOf(g)+1}/${groups.length}`:'');g.sl=s}s=g.sl;
       const page=g.list;for(let j=0;j<page.length;j++){const p=page[j],u=await phGet(p.id);if(!u)continue;const [iw,ih]=await imgSize(u);
-        const cx=0.5+(j%3)*4.18,cy=g.y+Math.floor(j/3)*3.15,bw=3.98,bh=2.45,sc=Math.min(bw/iw,bh/ih),w=iw*sc,h=ih*sc;
+        const cx=0.5+(j%3)*4.18+0.69,cy=g.y+Math.floor(j/3)*3.2,bw=2.6,bh=2.6,sc=Math.min(bw/iw,bh/ih),w=iw*sc,h=ih*sc;
         s.addShape(pptx.ShapeType.rect,{x:cx,y:cy,w:bw,h:bh,fill:{color:'F4F5F6'},line:{color:'CCCCCC',width:0.75}});
         s.addImage({data:u,x:cx+(bw-w)/2,y:cy+(bh-h)/2,w,h});
-        s.addText([{text:p.role+(PT_ALL.includes(p.t)?p.t:'照片'),options:{color:SOFT,fontSize:11}},...(p.cap?[{text:'\n'+p.cap,options:{bold:true,fontSize:12}}]:[])],T({x:cx,y:cy+bh+0.02,w:bw,h:0.6,align:'center',valign:'top'}))}}}
+        s.addText([{text:p.role+(p.t||'照片'),options:{bold:!!p.t,fontSize:12,color:p.t?INK:SOFT}}],T({x:cx-0.6,y:cy+bh+0.02,w:bw+1.2,h:0.45,align:'center',valign:'top'}))}}}
   if(J){s=pptx.addSlide();title(s,'處置步驟','一起處理');
     s.addTable(stepRows(r.steps,st=>r.items.map((x,i)=>{const ev=(st.ev||{})[i]||'—',v=(st.val||{})[i];return ev+(x.kind==='數值異常'&&v!=null&&v!==''?`\n${x.num.item} ${v}`:'')}),r.items.map((x,i)=>`異常 ${i+1}`)),
       tblOpt(0.5,1.05,12.33,[0.5,12.33-0.5-1.3-1.4*r.items.length,...r.items.map(()=>1.4),1.3]))}
@@ -871,11 +898,48 @@ async function makePpt(r){await loadJs('lib/pptxgen.bundle.js');const pptx=new P
 $('#ro-ppt').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)return;rmsg('產生 PowerPoint 中…');
   try{const b=await makePpt(r);await shareBlob(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),repName('pptx'))}catch(e){rmsg('產生 PowerPoint 失敗：'+e.message)}};
 
+/* 關鍵字選單 */
+const acOpts=el=>{const k=el.dataset.ac;
+  if(k==='ph')return phLabels().map(n=>({n}));
+  if(k==='act'){const have=$$('#de-acts [data-da]').map(x=>x.dataset.da);return P().clean.filter(a=>!have.includes(a.n)).map(a=>({n:a.n,m:+a.m||0,c:a.c}))}
+  if(k==='stp'){const box=el.closest('[data-scope]'),scope=box.dataset.scope,d=D(),J=scope==='j',its=J?d.items:[d.items[+scope]];
+    const fx=[...new Set(its.flatMap(x=>lines(defOf(x)&&defOf(x).fix)))].map(n=>({n,c:'處置手段'}));return [...fx,...P().clean.map(a=>({n:a.n,m:+a.m||0,c:a.c}))]}
+  return []};
+const acShow=el=>{const q=el.value.trim().toLowerCase(),list=el.parentNode.querySelector('.acl');
+  const qs=q.split(/\s+/).filter(Boolean),hit=acOpts(el).filter(o=>qs.every(w=>o.n.toLowerCase().includes(w))).slice(0,8);
+  list.innerHTML=hit.map(o=>`<button type="button" data-acv="${esc(o.n)}" data-m="${o.m||0}">${esc(o.n)}<small>${[o.c,o.m?hm(o.m)+' 小時':''].filter(Boolean).join('・')}</small></button>`).join('')||(q?'<div class="acn">沒有符合的，按「加入」就用你打的字</div>':'');
+  list.style.display=list.innerHTML?'block':'none'};
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.ac)acShow(e.target)});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.ac)acShow(e.target)});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ac){const l=e.target.parentNode.querySelector('.acl');setTimeout(()=>{if(l)l.style.display='none'},200)}});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.acl button');if(b)e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.acl button');if(!b)return;e.stopPropagation();const inp=b.closest('.ac').querySelector('[data-ac]'),v=b.dataset.acv,k=inp.dataset.ac;
+  b.closest('.acl').style.display='none';
+  if(k==='ph'){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.blur();return}
+  if(k==='act'){$('#de-acts').insertAdjacentHTML('beforeend',actChip(v));inp.value='';return}
+  if(k==='stp'){const box=inp.closest('[data-scope]'),scope=box.dataset.scope,d=D(),steps=scope==='j'?d.steps:d.items[+scope].steps,st=steps[curStep[scope]??0];
+    if(st&&!st.items.some(x=>x.n===v))st.items.push({n:v,m:+b.dataset.m||0});save();renderRep()}},true);
+
+/* 正方形相機 */
+let camStream=null,camShots=[],camDone=null;
+async function openCam(done){camDone=done;camShots=[];
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFallback();return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1920}},audio:false})}catch(e){camFallback();return}
+  const v=$('#cam video');v.srcObject=camStream;await v.play().catch(()=>{});$('#cam').style.display='flex';camThumbs()}
+function camFallback(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';
+  i.onchange=async()=>{const out=[];for(const f of i.files){const u=await shrink(f,true);if(u)out.push(u)}if(out.length&&camDone)camDone(out)};i.click()}
+function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('#cam').style.display='none'}
+function camThumbs(){$('#cam-n').textContent=camShots.length?`已拍 ${camShots.length} 張`:'';$('#cam-ok').textContent=camShots.length?`完成（${camShots.length}）`:'完成'}
+$('#cam-shot').onclick=()=>{const v=$('#cam video'),w=v.videoWidth,h=v.videoHeight;if(!w)return;const s=Math.min(w,h),o=Math.min(1280,s),c=document.createElement('canvas');c.width=c.height=o;
+  c.getContext('2d').drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,o,o);camShots.push(c.toDataURL('image/jpeg',0.85));$('#cam').classList.add('flash');setTimeout(()=>$('#cam').classList.remove('flash'),120);camThumbs()};
+$('#cam-ok').onclick=()=>{const s=camShots;camClose();if(s.length&&camDone)camDone(s)};
+$('#cam-x').onclick=()=>{camShots=[];camClose()};
+
 /* nav */
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v22';$('#ver').textContent=APPVER;
+const APPVER='v23';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
