@@ -290,6 +290,12 @@ textarea.t{font:inherit;font-size:16px;min-height:110px}
 .arow input,.arow select{font:inherit;font-size:17px;min-height:44px;padding:8px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px}.arow .nm{grid-column:1/-1}
 .arow button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
 .ghd{font-size:16px;font-weight:700;margin:14px 0 0}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 76px 40px 40px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.crow input{font:inherit;font-size:16px;min-height:42px;padding:6px 8px;color:var(--ink);background:light-dark(#fff,#151a1e);border:1px solid var(--line);border-radius:10px}
+.crow .mn{position:relative}.crow .mn input{width:100%;padding-right:22px;text-align:right}.crow .mn i{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--soft);pointer-events:none}
+.crow .cat,.crow>button{position:relative;width:40px;height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:16px;display:grid;place-items:center;cursor:pointer}
+.crow .cat select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+#cl-edit details.grp summary small{font-weight:400}
 .row input{font-size:17px;min-height:44px;padding:8px}
 .row button{border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
 .hd{display:grid;gap:6px;font-size:14px;color:var(--soft);margin-bottom:4px}
@@ -298,8 +304,8 @@ textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;
 <section class="page" id="pg-set">
   <div class="card">
     <h2>動作時間表</h2><p class="sub">每個動作大概要多久（分鐘），依分類排列，生產預估會用到</p>
+    <input type="search" id="cl-q" placeholder="搜尋動作，例如 pump" autocomplete="off" style="margin-bottom:6px">
     <div id="cl-edit"></div>
-    <div class="btns"><button class="btn" id="cl-add">＋ 新增動作</button></div>
     <p class="note" id="cl-sample"></p>
   </div>
   <div class="card">
@@ -464,8 +470,14 @@ function renderLists(){
   const p=P();
   const opts='<option value="">— 手動輸入 —</option>'+p.glues.map((g,i)=>`<option value="${i}">${esc(g.n)}（${esc(g.s)}%）</option>`).join('');
   $('#glue-add').innerHTML=opts;
-  $('#cl-edit').innerHTML=CATS.map(c=>{const it=p.clean.map((a,i)=>[a,i]).filter(([a])=>a.c===c);if(!it.length)return'';
-    return `<div class="ghd">${c}</div>`+it.map(([a,i])=>`<div class="arow"><input class="nm" value="${esc(a.n)}" data-l="clean" data-i="${i}" data-f="n" aria-label="動作名稱"><select data-l="clean" data-i="${i}" data-f="c" aria-label="分類">${CATS.map(x=>`<option${x===a.c?' selected':''}>${x}</option>`).join('')}</select><input type="number" inputmode="decimal" value="${esc(a.m)}" placeholder="分鐘" data-l="clean" data-i="${i}" data-f="m" aria-label="分鐘"><button data-rm="clean" data-i="${i}" aria-label="刪除">×</button></div>`).join('')}).join('');
+  const opn=new Set($$('#cl-edit details[open]').map(x=>x.dataset.c));
+  $('#cl-edit').innerHTML=CATS.map(c=>{const it=p.clean.map((a,i)=>[a,i]).filter(([a])=>a.c===c);
+    const tot=it.reduce((t,[a])=>t+(+a.m||0),0);
+    return `<details class="grp" data-c="${c}" ${opn.has(c)?'open':''}><summary>${c}<small>${it.length} 項</small></summary>`+
+      it.map(([a,i])=>`<div class="crow" data-n="${esc(a.n.toLowerCase())}"><input value="${esc(a.n)}" data-l="clean" data-i="${i}" data-f="n" aria-label="動作名稱"><span class="mn"><input type="number" inputmode="decimal" value="${esc(a.m)}" placeholder="—" data-l="clean" data-i="${i}" data-f="m" aria-label="分鐘"><i>分</i></span><span class="cat" title="改分類">⇄<select data-l="clean" data-i="${i}" data-f="c" aria-label="改分類">${CATS.map(x=>`<option${x===a.c?' selected':''}>${x}</option>`).join('')}</select></span><button data-rm="clean" data-i="${i}" aria-label="刪除">×</button></div>`).join('')+
+      `<div class="btns" style="margin:8px 0 10px"><button class="btn" data-addc="${c}">＋ 新增到「${c}」</button></div></details>`}).join('');
+  clFilter();
+
   $('#gl-edit').innerHTML=p.glues.map((g,i)=>`<div class="row c"><input value="${esc(g.n)}" data-l="glues" data-i="${i}" data-f="n" aria-label="名稱"><input type="number" inputmode="decimal" value="${esc(g.s)}" data-l="glues" data-i="${i}" data-f="s" aria-label="固含量"><button data-rm="glues" data-i="${i}" aria-label="刪除">×</button></div>`).join('');
   $('#cl-sample').textContent=p.clean.length?'':'還沒有動作。可以自己新增，或到下方「從同事那裡匯入」載入專案檔。';
   $('#proj').innerHTML=S.projects.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
@@ -480,7 +492,12 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-ck]');if(c){const k=c.dataset.ck;S.in.cc[k]=Math.max(0,(+S.in.cc[k]||0)+ +c.dataset.d);save();calc()}
 });
 $('#phl').oninput=e=>{P().phLabels=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save()};
-$('#cl-add').onclick=()=>{P().clean.push({id:uid(),c:'其他',n:'新動作',m:60});save();renderLists()};
+function clFilter(){const q=($('#cl-q').value||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  $$('#cl-edit details.grp').forEach(g=>{let k=0;g.querySelectorAll('.crow').forEach(r=>{const ok=q.every(w=>r.dataset.n.includes(w));r.style.display=ok?'':'none';if(ok)k++});
+    g.style.display=q.length&&!k?'none':'';if(q.length)g.open=k>0;g.querySelector('.btns').style.display=q.length?'none':''})}
+$('#cl-q').oninput=clFilter;
+$('#cl-edit').addEventListener('click',e=>{const b=e.target.closest('[data-addc]');if(!b)return;P().clean.push({id:uid(),c:b.dataset.addc,n:'',m:''});save();renderLists();
+  const rows=$$(`#cl-edit details[data-c="${b.dataset.addc}"] .crow input[data-f="n"]`);const last=rows[rows.length-1];if(last){last.closest('details').open=true;last.focus()}});
 $('#gl-add').onclick=()=>{P().glues.push({n:'新膠',s:30});save();renderLists()};
 $('#glue-add').onchange=e=>{const g=P().glues[e.target.value];if(g)setIn('as',g.s)};
 
@@ -901,9 +918,9 @@ $('#ro-ppt').onclick=async()=>{const r=S.reports.find(x=>x.id===roOpen);if(!r)re
 /* 關鍵字選單 */
 const acOpts=el=>{const k=el.dataset.ac;
   if(k==='ph')return phLabels().map(n=>({n}));
-  if(k==='act'){const have=$$('#de-acts [data-da]').map(x=>x.dataset.da);return P().clean.filter(a=>!have.includes(a.n)).map(a=>({n:a.n,m:+a.m||0,c:a.c}))}
+  if(k==='act'){const have=$$('#de-acts [data-da]').map(x=>x.dataset.da);return P().clean.filter(a=>a.n&&!have.includes(a.n)).map(a=>({n:a.n,m:+a.m||0,c:a.c}))}
   if(k==='stp'){const box=el.closest('[data-scope]'),scope=box.dataset.scope,d=D(),J=scope==='j',its=J?d.items:[d.items[+scope]];
-    const fx=[...new Set(its.flatMap(x=>lines(defOf(x)&&defOf(x).fix)))].map(n=>({n,c:'處置手段'}));return [...fx,...P().clean.map(a=>({n:a.n,m:+a.m||0,c:a.c}))]}
+    const fx=[...new Set(its.flatMap(x=>lines(defOf(x)&&defOf(x).fix)))].map(n=>({n,c:'處置手段'}));return [...fx,...P().clean.filter(a=>a.n).map(a=>({n:a.n,m:+a.m||0,c:a.c}))]}
   return []};
 const acShow=el=>{const q=el.value.trim().toLowerCase(),list=el.parentNode.querySelector('.acl');
   const qs=q.split(/\s+/).filter(Boolean),hit=acOpts(el).filter(o=>qs.every(w=>o.n.toLowerCase().includes(w))).slice(0,8);
@@ -939,7 +956,7 @@ $('#cam-x').onclick=()=>{camShots=[];camClose()};
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id==='pg-'+b.dataset.p));if(b.dataset.p==='rep')renderRep();scrollTo(0,0)});
 
 bindInputs();renderLists();renderDefects();renderRep();
-const APPVER='v23';$('#ver').textContent=APPVER;
+const APPVER='v24';$('#ver').textContent=APPVER;
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname);
 let swReg=null,wantReload=false;const um=t=>{$('#upd-msg').textContent=t};
 if(swOK){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
